@@ -1,4 +1,4 @@
-// A Chef Jen tip's post picture (1080 × 1350) — see lib/tipCard/tipPost.tsx.
+// A Chef Jen tip's post picture (1080 × 1080) — see lib/tipCard/tipPost.tsx.
 // /api/og/tip/<tip id>  — any shared tip (same as its public page, recipe.mycompanionapps.com/tip/<id>)
 // /api/og/tip/<slug>    — a tip published on mycompanionapps.com/tips/<slug>
 // Served as a JPEG and cached at the CDN; the picture addresses add ?v=<design + question hash>
