@@ -1,4 +1,4 @@
-// Chef Jen tip picture for Facebook posts (1080 × 1080) — Bill's design, Nov 2026 (p2).
+// Chef Jen tip picture for Facebook posts (1080 × 1080) — Bill's design, Nov 2026 (p3: smaller logo).
 // Every tip gets its own picture, made from its question: the Chef Jen AI logo with a
 // "Cooking Tips" label, the question in large letters (sized to fit; emoji in the question
 // are drawn), a gold swash, and an orange pill: "Chef Jen's answer is in the comments 👇".
@@ -12,7 +12,7 @@ import { serifWidth } from '../recipeCard/fontMetrics'
 import { chefJenLogo } from '../recipeCard/brand'
 
 // Bump when the design changes, so every tip gets a fresh picture address (CDN cache).
-export const TIP_DESIGN = 'p2'
+export const TIP_DESIGN = 'p3'
 
 /** Short hash of the design and question, so an edited question gets a fresh picture. */
 export function tipVersion(question: string): string {
@@ -54,11 +54,11 @@ function assets(): Promise<Asset> {
 }
 
 // Height left for the question between "Cooking Tips" and the swash.
-const QUESTION_H = 390
+const QUESTION_H = 470
 
-/** Largest size (104px down to 50px) whose lines fit the room for the question. */
+/** Largest size (112px down to 50px) whose lines fit the room for the question. */
 function fitQuestion(q: string) {
-  for (let size = 104; size >= 50; size -= 2) {
+  for (let size = 112; size >= 50; size -= 2) {
     const lines = lineCount(q, (TEXT_W * 0.95) / size, serifWidth)
     if (lines * size * 1.08 <= QUESTION_H) return size
   }
@@ -88,7 +88,7 @@ async function render(question: string): Promise<ArrayBuffer> {
   const el = (
     <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: C.bg }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={logo} alt="" width={600} height={371} style={{ marginTop: 16 }} />
+      <img src={logo} alt="" width={440} height={272} style={{ marginTop: 26 }} />
       <div style={{ display: 'flex', alignItems: 'center', marginTop: 2 }}>
         <div style={{ width: 110, height: 3, backgroundColor: C.label, marginRight: 26 }} />
         <div style={{ fontFamily: 'Hand', fontSize: 74, color: C.label }}>Cooking Tips</div>
