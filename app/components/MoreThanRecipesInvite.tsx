@@ -2,7 +2,7 @@
 
 // One invitation after a recipe or Chef Jen tip (Nov 2026): what the visitor came for comes
 // first; then one message, one button, one destination — the MyRecipe Companion product page
-// (same tab): the button first (See What Chef Jen Can Do for You →), one supporting
+// (same tab): the button first (Visit MyRecipe Companion →), one supporting
 // line beneath it. Same wording and design as the shared recipe and tip pages on
 // recipe.mycompanionapps.com.
 // GA4: myrecipe_homepage_click with cta_location more_than_recipes_footer, the page type
@@ -32,10 +32,10 @@ export default function MoreThanRecipesInvite({ sourceType, params = {} }: { sou
         onClick={onClick}
         style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', maxWidth: '100%', minHeight: 52, boxSizing: 'border-box', padding: '12px 20px', borderRadius: 14, backgroundColor: '#C8401A', color: '#FFFFFF', textDecoration: 'none', fontFamily: sans, fontSize: 17, lineHeight: 1.35, fontWeight: 700, textWrap: 'balance', boxShadow: '0 4px 14px rgba(200,64,26,0.3)' }}
       >
-        See What Chef Jen Can Do for&nbsp;You&nbsp;→
+        Visit MyRecipe Companion&nbsp;→
       </a>
       <p style={{ fontFamily: sans, fontSize: 16, color: '#5C4A3A', lineHeight: 1.6, maxWidth: 440, margin: '16px auto 0' }}>
-        Your personal cooking companion. Discover how Chef Jen can help you in the&nbsp;kitchen.
+        Your AI Kitchen Assistant
       </p>
     </footer>
   )
