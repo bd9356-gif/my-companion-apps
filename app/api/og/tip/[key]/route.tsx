@@ -1,6 +1,8 @@
-// A Chef Jen tip's post picture (1080 × 1080) — see lib/tipCard/tipPost.tsx.
+// A Chef Jen tip's picture — see lib/tipCard/tipPost.tsx.
 // /api/og/tip/<tip id>  — any shared tip (same as its public page, recipe.mycompanionapps.com/tip/<id>)
 // /api/og/tip/<slug>    — a tip published on mycompanionapps.com/tips/<slug>
+// ?f=pin for the Pinterest picture (1000 × 1500); otherwise the Facebook picture (1080 × 1350),
+// with the orange answer bar only when ?bar=1.
 // Served as a JPEG and cached at the CDN; the picture addresses add ?v=<design + question hash>
 // so an edited question gets a fresh picture. If it can't be made, this redirects to the
 // standard Cooking Tips picture.
@@ -32,7 +34,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ key: str
   if (!row) return new NextResponse('Not found', { status: 404 })
 
   try {
-    const png = await renderTipPost(tipQuestion(row))
+    const q = new URL(req.url).searchParams
+    const png = await renderTipPost(tipQuestion(row), { format: q.get('f') === 'pin' ? 'pin' : 'fb', bar: q.get('bar') === '1' })
     const jpeg = await sharp(Buffer.from(png)).jpeg({ quality: 86, mozjpeg: true }).toBuffer()
     return new NextResponse(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': CACHE } })
   } catch (e) {

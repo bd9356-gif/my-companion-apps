@@ -1,18 +1,21 @@
-// Chef Jen tip picture for Facebook posts (1080 × 1080) — Bill's design, Nov 2026 (p3: smaller logo).
-// Every tip gets its own picture, made from its question: the Chef Jen AI logo with a
-// "Cooking Tips" label, the question in large letters (sized to fit; emoji in the question
-// are drawn), a gold swash, and an orange pill: "Chef Jen's answer is in the comments 👇".
+// Cooking Tips pictures (Dec 2026 — Bill's approved design, k1). Every tip gets its own picture,
+// made from its question: the kitchen scene with the "Cooking Tips" heading and the Chef Jen
+// watermark (assets/og-brand/tips-bg-*.jpg, made from Bill's blank master-tips.png), and the
+// question written on the parchment card in Kaushan Script, sized to fit, with an orange swash.
+//   Facebook: 1080 × 1350 (4:5). The orange "Chef Jen's answer is in the comments 👇" bar is
+//             optional (off unless asked for).
+//   Pinterest: 1000 × 1500 (2:3), never with the bar.
 // Rendered with next/og (Satori: flexbox only, inline styles).
 
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 import { lineCount } from '../recipeCard/layout'
-import { serifWidth } from '../recipeCard/fontMetrics'
-import { chefJenLogo } from '../recipeCard/brand'
+import { kaushanWidth } from '../recipeCard/fontMetrics'
 
 // Bump when the design changes, so every tip gets a fresh picture address (CDN cache).
-export const TIP_DESIGN = 'p3'
+// Keep in step with the recipe site (jen-ai-companion lib/tip_picture.js).
+export const TIP_DESIGN = 'k1'
 
 /** Short hash of the design and question, so an edited question gets a fresh picture. */
 export function tipVersion(question: string): string {
@@ -28,89 +31,111 @@ export function tipQuestion(n: { question?: string | null; title?: string | null
   return q && q.length <= 160 ? q : (n.title || 'Chef Jen Tip').trim()
 }
 
-const W = 1080
-const H = 1080
-const TEXT_W = 940
-const C = { bg: '#FAF6F0', ink: '#2C1810', label: '#EE4F1C', gold: '#F5C518', answer: '#FFE45C' }
+export type TipFormat = 'fb' | 'pin'
+export interface TipOptions { format?: TipFormat; bar?: boolean }
 
-type Asset = { fonts: { name: string; data: Buffer; weight: 600 | 700; style: 'normal' }[]; point: string }
+// Each background is the master scene scaled (s) and shifted (dx, dy); positions below are in
+// the master's pixels (1036 × 1518) and mapped into each format.
+const FORMATS = {
+  fb: { w: 1080, h: 1350, s: 0.96, dx: 42, dy: -58, bg: 'tips-bg-fb.jpg' },
+  pin: { w: 1000, h: 1500, s: 1500 / 1518, dx: -12, dy: 0, bg: 'tips-bg-pin.jpg' },
+} as const
+
+// Where the question goes on the parchment card (master pixels): left, top, right, bottom.
+const CARD = [150, 450, 800, 1040]
+const CARD_WITH_BAR = [150, 440, 800, 1010]
+// The optional answer bar: centered across the card's lower edge.
+const BAR = { cx: 518, cy: 1110, w: 900, h: 96 }
+
+const C = { ink: '#2A1208', swash: '#F07814', answer: '#FFE45C' }
+
+type Asset = { fonts: { name: string; data: Buffer; weight: 400 | 600; style: 'normal' }[]; point: string; bg: Record<TipFormat, string> }
 let cache: Promise<Asset> | null = null
 function assets(): Promise<Asset> {
   if (!cache) {
     const f = (n: string) => readFile(join(process.cwd(), 'assets/og-fonts', n))
     const b = (n: string) => readFile(join(process.cwd(), 'assets/og-brand', n))
-    cache = Promise.all([f('SourceSerif4-Bold.ttf'), f('Caveat-Bold.ttf'), f('Oswald-SemiBold.woff'), b('point-down.png')])
-      .then(([serif, hand, oswald, point]) => ({
+    cache = Promise.all([f('KaushanScript-Regular.woff'), f('Oswald-SemiBold.woff'), b('point-down.png'), b(FORMATS.fb.bg), b(FORMATS.pin.bg)])
+      .then(([kaushan, oswald, point, fb, pin]) => ({
         fonts: [
-          { name: 'Serif', data: serif, weight: 700, style: 'normal' },
-          { name: 'Hand', data: hand, weight: 700, style: 'normal' },
+          { name: 'Kaushan', data: kaushan, weight: 400, style: 'normal' },
           { name: 'Oswald', data: oswald, weight: 600, style: 'normal' },
         ],
         point: `data:image/png;base64,${point.toString('base64')}`,
+        bg: { fb: `data:image/jpeg;base64,${fb.toString('base64')}`, pin: `data:image/jpeg;base64,${pin.toString('base64')}` },
       }))
     cache.catch(() => { cache = null })
   }
   return cache
 }
 
-// Height left for the question between "Cooking Tips" and the swash.
-const QUESTION_H = 470
-
-/** Largest size (112px down to 50px) whose lines fit the room for the question. */
-function fitQuestion(q: string) {
-  for (let size = 112; size >= 50; size -= 2) {
-    const lines = lineCount(q, (TEXT_W * 0.95) / size, serifWidth)
-    if (lines * size * 1.08 <= QUESTION_H) return size
+/** Largest size (124 down to 48 master px) whose lines fit the card, with room for the swash. */
+function fitQuestion(q: string, boxW: number, boxH: number, s: number) {
+  for (let m = 124; m >= 48; m -= 2) {
+    const size = m * s
+    const lines = lineCount(q, (boxW * 0.95) / size, kaushanWidth)
+    if (lines * size * 1.14 + 44 * s <= boxH) return size
   }
-  return 50
+  return 48 * s
 }
 
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu
 
 /**
- * Renders the tip's post picture and returns PNG bytes. Emoji in the question are drawn from
- * the Noto emoji set (fetched online); if that fails, the picture is made without them.
+ * Renders the tip's picture and returns PNG bytes. Emoji in the question are drawn from the
+ * Noto emoji set (fetched online); if that fails, the picture is made without them.
  * Throws if anything else fails.
  */
-export async function renderTipPost(question: string): Promise<ArrayBuffer> {
+export async function renderTipPost(question: string, opts: TipOptions = {}): Promise<ArrayBuffer> {
   try {
-    return await render(question)
+    return await render(question, opts)
   } catch (e) {
     const plain = question.replace(EMOJI, '').replace(/\s+/g, ' ').trim()
     if (plain === question || !plain) throw e
-    return render(plain)
+    return render(plain, opts)
   }
 }
 
-async function render(question: string): Promise<ArrayBuffer> {
-  const [a, logo] = await Promise.all([assets(), chefJenLogo()])
-  const size = fitQuestion(question)
-  const el = (
-    <div style={{ width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: C.bg }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={logo} alt="" width={440} height={272} style={{ marginTop: 26 }} />
-      <div style={{ display: 'flex', alignItems: 'center', marginTop: 2 }}>
-        <div style={{ width: 110, height: 3, backgroundColor: C.label, marginRight: 26 }} />
-        <div style={{ fontFamily: 'Hand', fontSize: 74, color: C.label }}>Cooking Tips</div>
-        <div style={{ width: 110, height: 3, backgroundColor: C.label, marginLeft: 26 }} />
-      </div>
+async function render(question: string, opts: TipOptions): Promise<ArrayBuffer> {
+  const format: TipFormat = opts.format === 'pin' ? 'pin' : 'fb'
+  const bar = format === 'fb' && !!opts.bar
+  const F = FORMATS[format]
+  const a = await assets()
+  const X = (x: number) => Math.round(x * F.s + F.dx)
+  const Y = (y: number) => Math.round(y * F.s + F.dy)
 
-      {/* The question */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: TEXT_W }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', textAlign: 'center', justifyContent: 'center', fontFamily: 'Serif', fontSize: size, lineHeight: 1.08, color: C.ink }}>{question}</div>
-        <svg width="360" height="24" viewBox="0 0 360 24" style={{ marginTop: 22 }}>
-          <path d="M10 16 C 110 6, 250 6, 350 13" stroke={C.gold} strokeWidth="9" fill="none" strokeLinecap="round" />
+  const [l, t, r, b] = bar ? CARD_WITH_BAR : CARD
+  const box = { left: X(l), top: Y(t), width: X(r) - X(l), height: Y(b) - Y(t) }
+  const size = fitQuestion(question, box.width, box.height, F.s)
+  const swashW = Math.round(400 * F.s)
+
+  const el = (
+    <div style={{ width: F.w, height: F.h, display: 'flex', position: 'relative' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={a.bg[format]} alt="" width={F.w} height={F.h} style={{ position: 'absolute', left: 0, top: 0 }} />
+
+      {/* The question on the parchment card */}
+      <div style={{ position: 'absolute', left: box.left, top: box.top, width: box.width, height: box.height, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', textAlign: 'center', width: box.width, fontFamily: 'Kaushan', fontSize: size, lineHeight: 1.14, color: C.ink }}>{question}</div>
+        <svg width={swashW} height={Math.round(24 * F.s)} viewBox="0 0 400 24" style={{ marginTop: Math.round(14 * F.s) }}>
+          <path d="M8 18 C 120 12, 270 6, 392 6" stroke={C.swash} strokeWidth="9" fill="none" strokeLinecap="round" />
         </svg>
       </div>
 
-      {/* Orange pill */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 1000, height: 112, marginBottom: 34, borderRadius: 56, backgroundImage: 'linear-gradient(180deg, #F76E1E 0%, #E2470A 100%)', boxShadow: '0 6px 16px rgba(180,60,10,0.35)' }}>
-        <div style={{ fontFamily: 'Oswald', fontWeight: 600, fontSize: 56, color: C.answer }}>Chef Jen’s answer</div>
-        <div style={{ fontFamily: 'Oswald', fontWeight: 600, fontSize: 56, color: '#FFFFFF', marginLeft: 14 }}>is in the comments</div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.point} alt="" width={50} height={61} style={{ marginLeft: 16 }} />
-      </div>
+      {/* Optional answer bar (Facebook only) */}
+      {bar && (
+        <div style={{
+          position: 'absolute', left: X(BAR.cx - BAR.w / 2), top: Y(BAR.cy - BAR.h / 2), width: Math.round(BAR.w * F.s), height: Math.round(BAR.h * F.s),
+          display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 999,
+          backgroundImage: 'linear-gradient(90deg, #F76E1E 0%, #E2470A 100%)', boxShadow: '0 6px 14px rgba(60,20,5,0.4)',
+        }}>
+          <div style={{ fontFamily: 'Oswald', fontWeight: 600, fontSize: Math.round(48 * F.s), color: C.answer }}>Chef Jen’s answer</div>
+          <div style={{ fontFamily: 'Oswald', fontWeight: 600, fontSize: Math.round(48 * F.s), color: '#FFFFFF', marginLeft: 12 }}>is in the comments</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.point} alt="" width={Math.round(42 * F.s)} height={Math.round(51 * F.s)} style={{ marginLeft: 12 }} />
+        </div>
+      )}
     </div>
   )
-  return new ImageResponse(el, { width: W, height: H, fonts: a.fonts, emoji: 'noto' }).arrayBuffer()
+  return new ImageResponse(el, { width: F.w, height: F.h, fonts: a.fonts, emoji: 'noto' }).arrayBuffer()
 }
