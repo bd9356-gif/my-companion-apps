@@ -15,6 +15,11 @@ export const dynamic = 'force-dynamic'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const CARD_CACHE = 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400'
 const FALLBACK_CACHE = 'public, max-age=300, s-maxage=300'
+// The iOS app asks with a day-based version (?v=d<day number>) that doesn't change when the
+// recipe's photo or tip's question does, so those pictures are kept only five minutes; the
+// website's own content-based versions keep the long cache.
+const APP_DAY_CACHE = 'public, max-age=300, s-maxage=300'
+const isAppDayVersion = (req: Request) => /^d\d{5,6}$/.test(new URL(req.url).searchParams.get('v') || '')
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -31,7 +36,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     if (!res.ok) throw new Error(`photo ${res.status}`)
     const format = new URL(req.url).searchParams.get('f') === 'pin' ? 'pin' : 'fb'
     const jpeg = await renderTallPicture(Buffer.from(await res.arrayBuffer()), format)
-    return new NextResponse(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': CARD_CACHE } })
+    return new NextResponse(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': isAppDayVersion(req) ? APP_DAY_CACHE : CARD_CACHE } })
   } catch (e) {
     console.warn(`[tall recipe card] ${id}: render failed — using the photo`, e)
     const res = NextResponse.redirect(photo, 302)

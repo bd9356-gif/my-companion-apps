@@ -19,6 +19,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const SLUG = /^[a-z0-9-]{1,120}$/
 const CACHE = 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400'
 const FALLBACK_CACHE = 'public, max-age=300, s-maxage=300'
+// The iOS app asks with a day-based version (?v=d<day number>) that doesn't change when the
+// recipe's photo or tip's question does, so those pictures are kept only five minutes; the
+// website's own content-based versions keep the long cache.
+const APP_DAY_CACHE = 'public, max-age=300, s-maxage=300'
+const isAppDayVersion = (req: Request) => /^d\d{5,6}$/.test(new URL(req.url).searchParams.get('v') || '')
 
 export async function GET(req: Request, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params
@@ -37,7 +42,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ key: str
     const q = new URL(req.url).searchParams
     const png = await renderTipPost(tipQuestion(row), { format: q.get('f') === 'pin' ? 'pin' : 'fb', bar: q.get('bar') === '1' })
     const jpeg = await sharp(Buffer.from(png)).jpeg({ quality: 86, mozjpeg: true }).toBuffer()
-    return new NextResponse(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': CACHE } })
+    return new NextResponse(new Uint8Array(jpeg), { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': isAppDayVersion(req) ? APP_DAY_CACHE : CACHE } })
   } catch (e) {
     console.warn(`[og tip picture] ${key}: render failed — using the standard picture`, e)
     const res = NextResponse.redirect(new URL('/cooking-tip-og-v2.jpg', req.url), 302)
