@@ -87,9 +87,9 @@ function photoOf(url: string | null): string {
 /** The photo a recipe shows (or the site's fallback image). May be a relative path. */
 export const recipePhotoUrl = photoOf
 
-/** Tall recipe picture (Facebook photo posts / Pinterest) — see app/api/og/recipe/[id]/tall. */
-export function recipeTallImageUrl(id: string, version: string): string {
-  return `https://www.mycompanionapps.com/api/og/recipe/${id}/tall?v=${version}`
+/** Tall recipe picture — see app/api/og/recipe/[id]/tall. Facebook 4:5 by default; 'pin' for Pinterest 2:3. */
+export function recipeTallImageUrl(id: string, version: string, format: 'fb' | 'pin' = 'fb'): string {
+  return `https://www.mycompanionapps.com/api/og/recipe/${id}/tall?v=${version}${format === 'pin' ? '&f=pin' : ''}`
 }
 
 /** Facebook preview image (recipe card) for a recipe — see app/api/og/recipe/[id]. */

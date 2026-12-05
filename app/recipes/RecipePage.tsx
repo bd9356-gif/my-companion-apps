@@ -127,7 +127,7 @@ export default function RecipePage({ recipe }: { recipe: RecipeData }) {
           {/* Pinterest: the tall recipe picture, offered when someone saves this page. Not shown on the page. */}
           {recipe.pinImage && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={recipe.pinImage} alt={recipe.title} data-pin-description={pinDescription} width={1080} height={1350} loading="lazy" style={{ display: 'none' }} />
+            <img src={recipe.pinImage} alt={recipe.title} data-pin-description={pinDescription} width={1000} height={1500} loading="lazy" style={{ display: 'none' }} />
           )}
         </article>
 

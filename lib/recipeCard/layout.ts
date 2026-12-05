@@ -29,7 +29,7 @@ export function lineCount(text: string, widthEm: number, measure: (s: string) =>
 export const CARD_DESIGN = 'c4' // c4 = Chef Jen AI logo 40% larger (Nov 2026)
 
 // Same idea for the tall picture (Facebook photo posts / Pinterest).
-export const TALL_DESIGN = 't2' // t2 = Chef Jen AI logo + title panel (Nov 2026)
+export const TALL_DESIGN = 't3' // t3 = full food photo + small Chef Jen watermark (Dec 2026)
 
 /** Short hash of what the card shows, so an edited recipe gets a fresh image URL. */
 export function cardVersion(...parts: unknown[]): string {

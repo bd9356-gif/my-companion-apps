@@ -59,6 +59,6 @@ export default async function Page({ params }: Props) {
     totalMinutes: recipe.totalMinutes,
     servings: recipe.servings,
     // Pinterest: the tall recipe picture is what gets pinned from this page.
-    pinImage: recipeTallImageUrl(recipe.id, tallVersion(recipe.title, recipe.photo)),
+    pinImage: recipeTallImageUrl(recipe.id, tallVersion(recipe.title, recipe.photo), 'pin'),
   }} />
 }
