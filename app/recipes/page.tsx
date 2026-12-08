@@ -65,10 +65,16 @@ const GROUP_AFTER = 12  // Facebook CTA appears later, after more cards
 
 export default async function RecipesPage() {
   const live = await getPublishedRecipes()
+  const card = ({ slug, title, description, photo }: RecipeCardData): RecipeCardData => ({ slug, title, description, photo })
+  // Featured Recipe Order (set in /admin): those recipes come first, in that order, and are
+  // not repeated in their own collection below. With none featured the page is unchanged.
+  const featured = live.filter((r) => r.featuredRank != null).sort((a, b) => (a.featuredRank as number) - (b.featuredRank as number))
+  const featuredIds = new Set(featured.map((r) => r.id))
   const inCollection = (key: string): RecipeCardData[] =>
-    live.filter((r) => r.collection === key).map(({ slug, title, description, photo }) => ({ slug, title, description, photo }))
+    live.filter((r) => r.collection === key && !featuredIds.has(r.id)).map(card)
 
   const sections = [
+    { title: 'Featured Recipes', subtitle: 'Chef Jen’s picks right now.', recipes: featured.map(card) },
     { title: 'Everyday Favorites', subtitle: 'Easy, satisfying recipes made for real life.', recipes: inCollection('everyday-favorites') },
     { title: 'Crowd-Pleaser Classics', subtitle: 'Familiar favorites worth making again and again.', recipes: inCollection('crowd-pleaser-classics') },
   ]
@@ -116,15 +122,21 @@ export default async function RecipesPage() {
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', maxWidth: 520, margin: '0 auto', lineHeight: 1.5 }}>Every recipe here was created by Chef Jen. Imagine what she could create for you.</p>
       </div>
 
-      {sections[0].recipes.length > 0 && <CollectionSection {...sections[0]} inserts={sectionInserts[0]} />}
-
-      {sections[0].recipes.length > 0 && sections[1].recipes.length > 0 && (
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 48px' }}>
-          <hr style={{ border: 'none', borderTop: '1px solid #F0EBE3' }} />
-        </div>
-      )}
-
-      {sections[1].recipes.length > 0 && <CollectionSection {...sections[1]} inserts={sectionInserts[1]} />}
+      {/* Sections in order (Featured first when there is one), a thin line between them. */}
+      {sections.map((s, i) => {
+        if (s.recipes.length === 0) return null
+        const lineBefore = sections.slice(0, i).some((p) => p.recipes.length > 0)
+        return (
+          <Fragment key={s.title}>
+            {lineBefore && (
+              <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 48px' }}>
+                <hr style={{ border: 'none', borderTop: '1px solid #F0EBE3' }} />
+              </div>
+            )}
+            <CollectionSection {...s} inserts={sectionInserts[i]} />
+          </Fragment>
+        )
+      })}
 
       <div style={{ backgroundColor: '#FEF3E8', borderTop: '1px solid #F5D9C0', padding: '48px 24px', textAlign: 'center' }}>
         <h2 style={{ fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 700, color: '#2C1810', marginBottom: 12 }}>Want Chef Jen to cook for you?</h2>

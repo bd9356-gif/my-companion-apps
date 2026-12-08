@@ -55,6 +55,7 @@ export interface PublicRecipe {
   totalMinutes?: number | null
   servings?: number | null
   difficulty?: string | null // not shown on the page; feeds the Facebook preview card
+  featuredRank?: number | null // Featured Recipe Order (set in /admin): 1, 2, 3 … shown first; null = not featured
 }
 
 type RecipeRow = {
@@ -156,7 +157,20 @@ export async function getPublishedRecipes(): Promise<PublicRecipe[]> {
     .not('web_slug', 'is', null)
     .order('created_at', { ascending: true })
   if (error) { console.error('getPublishedRecipes', error.message); return [] }
-  return (data as RecipeRow[]).map(toPublicRecipe)
+  const recipes = (data as RecipeRow[]).map(toPublicRecipe)
+  // Featured order, read separately so the collection still works if it can't be read.
+  const { data: ranks, error: rankError } = await sb
+    .from('personal_recipes')
+    .select('id, web_featured_rank')
+    .eq('published', true)
+    .is('deleted_at', null)
+    .not('web_featured_rank', 'is', null)
+  if (rankError) console.error('getPublishedRecipes (featured order)', rankError.message)
+  else {
+    const rankOf = new Map((ranks as { id: string; web_featured_rank: number }[]).map((r) => [r.id, r.web_featured_rank]))
+    for (const r of recipes) r.featuredRank = rankOf.get(r.id) ?? null
+  }
+  return recipes
 }
 
 export async function getPublishedRecipe(slug: string): Promise<PublicRecipe | null> {

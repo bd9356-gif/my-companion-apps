@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient, type Session } from '@supabase/supabase-js'
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ADMIN_EMAIL, COLLECTIONS } from '@/lib/publishing'
+import FeaturedOrder from './FeaturedOrder'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' },
@@ -171,6 +172,9 @@ export default function AdminPage() {
         </div>
 
         {error && <div style={{ ...card, borderColor: '#FCA5A5', backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '10px 14px', fontSize: 14, marginBottom: 16 }}>{error}</div>}
+
+        {/* Featured Recipe Order — what shows first on the Recipe Collection */}
+        {session && <FeaturedOrder session={session} recipes={recipes} />}
 
         {/* Recipes */}
         <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesPublished} published of {recipes.length}</span></h2>
