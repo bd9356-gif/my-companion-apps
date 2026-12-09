@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 import { getPublishedRecipes } from '@/lib/publishing'
+import { RecipeCard, type RecipeCardData } from './RecipeCard'
+import RecipeSearch from './RecipeSearch'
 import ChefJenStoryStrip from './ChefJenStoryStrip'
 import FacebookGroupCta from '../components/FacebookGroupCta'
 
@@ -18,25 +20,6 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'MyRecipe Companion',
   },
-}
-
-type RecipeCardData = { slug: string; title: string; description: string; photo: string }
-
-function RecipeCard({ slug, title, description, photo }: { slug: string; title: string; description: string; photo: string }) {
-  return (
-    <Link href={`/recipes/${slug}`} style={{ textDecoration: 'none' }}>
-      <div style={{ backgroundColor: 'white', borderRadius: 16, overflow: 'hidden', boxShadow: '0 2px 12px rgba(0,0,0,0.08)', cursor: 'pointer' }}>
-        <div style={{ height: 220, overflow: 'hidden' }}>
-          <img src={photo} alt={title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        </div>
-        <div style={{ padding: '16px 18px 20px' }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: '#2C1810', margin: '0 0 8px', lineHeight: 1.3 }}>{title}</h2>
-          <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 13, color: '#78716C', margin: 0, lineHeight: 1.5 }}>{description}</p>
-          <div style={{ marginTop: 14, fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 600, color: '#C8401A' }}>View Recipe →</div>
-        </div>
-      </div>
-    </Link>
-  )
 }
 
 // `inserts` maps "after the Nth card of this section" -> a full-width element spliced
@@ -122,21 +105,24 @@ export default async function RecipesPage() {
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', maxWidth: 520, margin: '0 auto', lineHeight: 1.5 }}>Every recipe here was created by Chef Jen. Imagine what she could create for you.</p>
       </div>
 
-      {/* Sections in order (Featured first when there is one), a thin line between them. */}
-      {sections.map((s, i) => {
-        if (s.recipes.length === 0) return null
-        const lineBefore = sections.slice(0, i).some((p) => p.recipes.length > 0)
-        return (
-          <Fragment key={s.title}>
-            {lineBefore && (
-              <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 48px' }}>
-                <hr style={{ border: 'none', borderTop: '1px solid #F0EBE3' }} />
-              </div>
-            )}
-            <CollectionSection {...s} inserts={sectionInserts[i]} />
-          </Fragment>
-        )
-      })}
+      {/* Search box, then the sections — while someone is searching, matching recipes replace them. */}
+      <RecipeSearch recipes={sections.flatMap((s) => s.recipes)}>
+        {/* Sections in order (Featured first when there is one), a thin line between them. */}
+        {sections.map((s, i) => {
+          if (s.recipes.length === 0) return null
+          const lineBefore = sections.slice(0, i).some((p) => p.recipes.length > 0)
+          return (
+            <Fragment key={s.title}>
+              {lineBefore && (
+                <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 48px' }}>
+                  <hr style={{ border: 'none', borderTop: '1px solid #F0EBE3' }} />
+                </div>
+              )}
+              <CollectionSection {...s} inserts={sectionInserts[i]} />
+            </Fragment>
+          )
+        })}
+      </RecipeSearch>
 
       <div style={{ backgroundColor: '#FEF3E8', borderTop: '1px solid #F5D9C0', padding: '48px 24px', textAlign: 'center' }}>
         <h2 style={{ fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 700, color: '#2C1810', marginBottom: 12 }}>Want Chef Jen to cook for you?</h2>
