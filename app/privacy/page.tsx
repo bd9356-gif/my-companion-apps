@@ -16,21 +16,21 @@ export default function PrivacyPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-10 pb-16">
         <h1 className="text-2xl font-bold text-stone-800 mb-1" style={{ fontFamily: 'Georgia, serif' }}>Privacy Policy</h1>
-        <p className="text-xs text-stone-400 mb-8">Last updated: June 2026</p>
+        <p className="text-xs text-stone-400 mb-8">Last updated: December 2026</p>
 
         <div className="space-y-7 text-stone-700">
 
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Overview</h2>
-            <p className="text-sm leading-relaxed">My Companion Apps ("we", "our", or "us") builds a suite of AI-powered companion applications including MyRecipe Companion, MyGolf Companion, and NET AI Companion. This Privacy Policy applies to all My Companion Apps applications and explains how we collect, use, and protect your information.</p>
+            <p className="text-sm leading-relaxed">My Companion Apps ("we", "our", or "us") builds a suite of AI-powered companion applications, including MyRecipe Companion, MyGolf Companion, NET AI Companion and Chef Jen's Kitchen. Chef Jen's Kitchen is available as an iPhone app and on the web. This Privacy Policy applies to all My Companion Apps applications and websites, and explains how we collect, use, and protect your information. Where an app works differently, it has its own section below.</p>
           </section>
 
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Information We Collect</h2>
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
               <li><strong>Account information:</strong> When you sign in with Apple or Google, we collect your name and email address.</li>
-              <li><strong>App content:</strong> Content you create in our apps — recipes, notes, golf rounds, journal entries, and photos — is stored in your private account.</li>
-              <li><strong>Usage data:</strong> We collect basic usage information (feature usage counts, subscription tier) to operate and improve our apps.</li>
+              <li><strong>App content:</strong> Content you create in our apps — recipes, notes, golf rounds, journal entries, photos, and your conversations with Chef Jen — is stored in your account.</li>
+              <li><strong>Usage data:</strong> We collect basic usage information (feature usage counts, subscription tier) to operate and improve our apps. In Chef Jen's Kitchen we also keep a record of each AI request made for your account, such as a reply or a recipe picture, and its estimated cost. This helps us run the service and set fair limits.</li>
               <li><strong>Device information:</strong> Standard device and OS information collected by Apple for crash reporting and analytics.</li>
             </ul>
           </section>
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Data Storage & Security</h2>
-            <p className="text-sm leading-relaxed">Your data is stored securely using Supabase. Your personal content — recipes, golf data, notes, and photos — is private and only accessible to you. We use industry-standard encryption for data in transit and at rest.</p>
+            <p className="text-sm leading-relaxed">Your data is stored securely using Supabase. Your personal content — recipes, golf data, notes, conversations, and photos — is private to your account unless you choose to share it. Some features let you share on purpose. For example, Chef Jen's Kitchen can send a recipe to another app, as explained below. We use industry-standard encryption for data in transit and at rest.</p>
           </section>
 
           <section>
@@ -56,19 +56,68 @@ export default function PrivacyPage() {
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
               <li><strong>Apple Sign In:</strong> Used for authentication across all apps.</li>
               <li><strong>Google OAuth:</strong> Optional sign-in method. Governed by Google's privacy policy.</li>
-              <li><strong>Anthropic Claude AI:</strong> Powers AI features. Relevant content queries are sent to Anthropic's API to generate responses.</li>
+              <li><strong>Anthropic Claude AI:</strong> Powers AI features. Relevant content is sent to Anthropic's API to generate responses. In Chef Jen's Kitchen, this includes your messages and the conversation so far.</li>
               <li><strong>RevenueCat:</strong> Manages in-app subscription purchases and entitlements.</li>
-              <li><strong>OpenAI:</strong> Used for AI image generation features where available.</li>
-              <li><strong>Supabase:</strong> Secure cloud database for storing your personal app data.</li>
+              <li><strong>OpenAI:</strong> Used for AI image generation features where available. In Chef Jen's Kitchen, the recipe's title and description are sent to OpenAI to create the recipe picture.</li>
+              <li><strong>Supabase:</strong> Secure cloud database for storing your personal app data and recipe pictures.</li>
+              <li><strong>Vercel:</strong> Hosts our websites and the servers our apps connect to.</li>
+              <li><strong>Google Analytics:</strong> Counts visits to our website, mycompanionapps.com.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-base font-bold text-stone-800 mb-2">Chef Jen's Kitchen</h2>
+            <p className="text-sm leading-relaxed mb-2">Chef Jen's Kitchen works the same way on iPhone and on the web, with one account and one set of data.</p>
+            <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">What Kitchen keeps</h3>
+            <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
+              <li>Your conversations with Chef Jen: your messages, her replies, and each conversation's title.</li>
+              <li>Messages you bookmark.</li>
+              <li>Your Recipe History: a short record of recipes you created, printed or sent (the title and what happened, not the full recipe).</li>
+              <li>Recipe pictures, which are created by AI from the recipe. Kitchen doesn't ask for or upload your own photos.</li>
+              <li>A record of AI use for your account, as described above.</li>
+            </ul>
+            <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">How Kitchen uses AI</h3>
+            <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
+              <li>When you send a message, your message and the conversation so far go to Anthropic (Claude) so Chef Jen can reply.</li>
+              <li>When a recipe picture is made, the recipe's title and description go to OpenAI to create the image.</li>
+              <li>AI replies can be wrong. See our <a href="/terms" className="text-orange-700 underline hover:text-orange-900">Terms of Use</a> for food-safety guidance.</li>
+            </ul>
+            <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">Sending a recipe to another app</h3>
+            <p className="text-sm leading-relaxed mb-2">When you choose <strong>Send to Recipe App</strong>, we create a web page for that recipe so your recipe app can import it.</p>
+            <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
+              <li>Anyone who has the link can open that page for <strong>24 hours</strong>. After that, the page is removed.</li>
+              <li>The recipe's picture is saved at its own web address so it keeps showing in the app you sent it to. <strong>That picture stays at its address after the page expires</strong>, and anyone who has the address can view it.</li>
+              <li>Once another app imports the recipe, that app's own privacy policy covers its copy.</li>
+              <li>To have a sent picture removed, email <a href="mailto:support@mycompanionapps.com" className="text-orange-700 underline hover:text-orange-900">support@mycompanionapps.com</a>. After the 24-hour link has expired, we can find the picture only from its web address, so please include it. Once removed, it may stop showing in the app that imported it.</li>
+            </ul>
+            <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">Signing in on the website</h3>
+            <p className="text-sm leading-relaxed mb-2">The website keeps you signed in by storing a sign-in token in your browser on that device. Signing out removes it. The Kitchen website doesn't use advertising cookies.</p>
+            <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">How long Kitchen keeps your information</h3>
+            <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
+              <li><strong>Conversations, bookmarks and Recipe History:</strong> until you delete the conversation or your account is deleted.</li>
+              <li><strong>A recipe you're working on:</strong> discarded when you leave its conversation or delete it. Your Recipe History keeps only the short record.</li>
+              <li><strong>Import pages:</strong> removed after 24 hours.</li>
+              <li><strong>Pictures from sent recipes:</strong> kept so they keep working in the app you sent them to, until you ask us to remove them. They stay viewable at their web address even after you delete the conversation or your account, unless you ask us to remove them.</li>
+              <li><strong>Records of AI use:</strong> kept for accounting. They don't contain your messages. If your account is deleted, they're kept without your name.</li>
+            </ul>
+            <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">Deleting your Kitchen information</h3>
+            <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
+              <li><strong>One conversation:</strong> delete it from your Kitchen Journal. This removes its messages, bookmarks, Recipe History and any recipe you were working on in it.</li>
+              <li><strong>Only your Kitchen information:</strong> email <a href="mailto:support@mycompanionapps.com" className="text-orange-700 underline hover:text-orange-900">support@mycompanionapps.com</a> from the email address you sign in with. We'll delete your Kitchen conversations, bookmarks, Recipe History and recipe pictures. For pictures from recipes sent more than 24 hours earlier, include their web addresses. Your MyRecipe Companion collection isn't affected.</li>
+              <li><strong>Your entire account:</strong> Chef Jen's Kitchen and MyRecipe Companion use the same account. <strong>Delete Account in MyRecipe Companion deletes the whole account, including your Kitchen information.</strong> You can also email us to delete your entire account.</li>
+              <li><strong>Pictures from sent recipes:</strong> if you use Delete Account in MyRecipe Companion, email us as well if you want these pictures removed.</li>
+              <li>In every case, records of AI use are kept without your name, as described above.</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Your Rights</h2>
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
-              <li>You can delete your account and all associated data at any time from within any app</li>
+              <li>In MyRecipe Companion, you can delete your account and its data from within the app. Because Chef Jen's Kitchen uses the same account, this also deletes your Kitchen information.</li>
+              <li>In MyGolf Companion, Delete Account removes your golf data. To remove your sign-in record too, email us.</li>
+              <li>For Chef Jen's Kitchen, see "Deleting your Kitchen information" above.</li>
               <li>You can contact us to request data export or deletion</li>
-              <li>You can manage your subscription at any time through your Apple ID settings</li>
+              <li>You can manage subscriptions purchased through Apple at any time in your Apple ID settings</li>
             </ul>
           </section>
 
