@@ -59,30 +59,12 @@ export default function Home() {
 
       {/* ── Header ───────────────────────────────────────────── */}
       <header className="sticky top-0 z-20 border-b" style={{ backgroundColor: '#FFFFFF', borderColor: '#EFE4D6' }}>
-        {/* the Chef Jen's Kitchen banner below the header is the brand, so the header holds only the links */}
-        <div className="max-w-5xl mx-auto px-4 h-14 md:h-16 flex items-center gap-3">
-          <nav className="hidden md:flex items-center gap-6 ml-auto text-[15px] font-semibold" aria-label="Main">
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="hover:underline underline-offset-4" style={{ color: CHOCOLATE }}>{n.label}</a>
-            ))}
-          </nav>
-
-          <span className="ml-auto md:ml-4 shrink-0 rounded-full px-3 py-1.5 text-sm font-bold text-white" style={{ backgroundColor: ORANGE }}>
-            Coming Soon
-          </span>
-
-          {/* phones: a simple menu with the same four links (no script needed) */}
-          <details className="md:hidden relative">
-            <summary className="list-none cursor-pointer p-2 -mr-2" aria-label="Menu">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={CHOCOLATE} strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-            </summary>
-            <div className="absolute right-0 mt-2 w-52 rounded-2xl border bg-white shadow-lg py-2" style={{ borderColor: '#EFE4D6' }}>
-              {NAV.map((n) => (
-                <a key={n.href} href={n.href} className="block px-4 py-2.5 text-base font-semibold" style={{ color: CHOCOLATE }}>{n.label}</a>
-              ))}
-            </div>
-          </details>
-        </div>
+        {/* navigation only: the Chef Jen's Kitchen banner below is the brand, the Coming Soon message is further down */}
+        <nav className="max-w-5xl mx-auto px-2 h-12 md:h-14 flex items-center justify-center gap-x-3 min-[360px]:gap-x-4 sm:gap-x-10 whitespace-nowrap text-[12px] min-[360px]:text-[13px] min-[390px]:text-[14px] sm:text-[15px] md:text-base font-semibold" aria-label="Main">
+          {NAV.map((n) => (
+            <a key={n.href} href={n.href} className="py-2 hover:underline underline-offset-4" style={{ color: CHOCOLATE }}>{n.label}</a>
+          ))}
+        </nav>
       </header>
 
       {/* ── Opening ──────────────────────────────────────────── */}
