@@ -87,7 +87,7 @@ export default async function RecipesPage() {
         <Link href="/" style={{ textDecoration: 'none' }}>
           <span style={{ fontSize: 20, fontFamily: 'Georgia, serif', fontWeight: 700, color: '#2C1810' }}>MyCompanionApps</span>
         </Link>
-        <a href="https://apps.apple.com/us/app/myrecipe-ai-cooking-companion/id6772163990" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 18px', borderRadius: 10, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 700 }}>Get the App</a>
+        <Link href="/" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 18px', borderRadius: 10, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 700 }}>Chef Jen&rsquo;s Kitchen</Link>
       </div>
 
       {/* Opening: the Chef Jen AI logo says who made these recipes (approved Nov 2026, design D).
@@ -126,8 +126,8 @@ export default async function RecipesPage() {
 
       <div style={{ backgroundColor: '#FEF3E8', borderTop: '1px solid #F5D9C0', padding: '48px 24px', textAlign: 'center' }}>
         <h2 style={{ fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 700, color: '#2C1810', marginBottom: 12 }}>Want Chef Jen to cook for you?</h2>
-        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>Ask Chef Jen to create any recipe you can imagine — personalized, detailed, and saved directly to your Recipe Vault.</p>
-        <a href="https://apps.apple.com/us/app/myrecipe-ai-cooking-companion/id6772163990" style={{ display: 'inline-block', backgroundColor: '#C8401A', color: 'white', padding: '14px 32px', borderRadius: 14, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 16, fontWeight: 700, boxShadow: '0 4px 14px rgba(200,64,26,0.3)' }}>Try MyRecipe Companion Free →</a>
+        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>Talk with Chef Jen, create any recipe you can imagine, and send it to the recipe app you already love. Chef Jen&rsquo;s Kitchen is coming soon to iPhone and the web.</p>
+        <Link href="/#how-it-works" style={{ display: 'inline-block', backgroundColor: '#C8401A', color: 'white', padding: '14px 32px', borderRadius: 14, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 16, fontWeight: 700, boxShadow: '0 4px 14px rgba(200,64,26,0.3)' }}>See How Chef Jen&rsquo;s Kitchen Works →</Link>
       </div>
 
       <div style={{ padding: '24px', textAlign: 'center', borderTop: '1px solid #F0EBE3' }}>

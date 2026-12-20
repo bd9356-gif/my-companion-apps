@@ -22,7 +22,7 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Agreement to Terms</h2>
-            <p className="text-sm leading-relaxed">By downloading or using any My Companion Apps application — including MyRecipe Companion, MyGolf Companion, NET AI Companion and Chef Jen's Kitchen (on iPhone or the web) — you agree to these Terms of Use. If you do not agree, please do not use our apps.</p>
+            <p className="text-sm leading-relaxed">By downloading or using any My Companion Apps application — including MyRecipe Companion, MyGolf Companion and Chef Jen's Kitchen (on iPhone or the web) — you agree to these Terms of Use. If you do not agree, please do not use our apps.</p>
           </section>
 
           <section>

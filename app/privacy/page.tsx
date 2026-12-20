@@ -22,7 +22,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Overview</h2>
-            <p className="text-sm leading-relaxed">My Companion Apps ("we", "our", or "us") builds a suite of AI-powered companion applications, including MyRecipe Companion, MyGolf Companion, NET AI Companion and Chef Jen's Kitchen. Chef Jen's Kitchen is available as an iPhone app and on the web. This Privacy Policy applies to all My Companion Apps applications and websites, and explains how we collect, use, and protect your information. Where an app works differently, it has its own section below.</p>
+            <p className="text-sm leading-relaxed">My Companion Apps ("we", "our", or "us") builds a suite of AI-powered companion applications, including MyRecipe Companion, MyGolf Companion and Chef Jen's Kitchen. Chef Jen's Kitchen is available as an iPhone app and on the web. This Privacy Policy applies to all My Companion Apps applications and websites, and explains how we collect, use, and protect your information. Where an app works differently, it has its own section below.</p>
           </section>
 
           <section>

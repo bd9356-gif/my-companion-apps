@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'Support | MyCompanionApps',
-  description: 'Support for MyRecipe Companion, MyGolf Companion, NET AI Companion and Chef Jen\'s Kitchen.',
+  description: 'Support for MyRecipe Companion, MyGolf Companion and Chef Jen\'s Kitchen.',
 }
 
 export default function SupportPage() {
@@ -16,7 +16,7 @@ export default function SupportPage() {
 
       <main className="max-w-2xl mx-auto px-4 py-10 pb-16">
         <h1 className="text-2xl font-bold text-stone-800 mb-1" style={{ fontFamily: 'Georgia, serif' }}>Support</h1>
-        <p className="text-xs text-stone-400 mb-8">MyRecipe Companion &middot; MyGolf Companion &middot; NET AI Companion &middot; Chef Jen's Kitchen</p>
+        <p className="text-xs text-stone-400 mb-8">MyRecipe Companion &middot; MyGolf Companion &middot; Chef Jen's Kitchen</p>
 
         <div className="space-y-7 text-stone-700">
 

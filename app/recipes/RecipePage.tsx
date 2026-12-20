@@ -9,7 +9,6 @@ import MoreThanRecipesInvite from '../components/MoreThanRecipesInvite'
 //    Meet Chef Jen / Facebook group / Recipe Import Tip cards and the recipe-collection link.
 // The header keeps the small "Get the App" button.
 
-const APP_STORE_URL = 'https://apps.apple.com/us/app/myrecipe-ai-cooking-companion/id6772163990'
 
 export interface RecipeData {
   slug?: string
@@ -55,9 +54,9 @@ export default function RecipePage({ recipe }: { recipe: RecipeData }) {
         <Link href="/recipes" style={{ textDecoration: 'none', fontFamily: sans, fontSize: 13, color: '#78716C', fontWeight: 500 }}>
           ← All Recipes
         </Link>
-        <a href={APP_STORE_URL} style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 16px', borderRadius: 10, textDecoration: 'none', fontFamily: sans, fontSize: 13, fontWeight: 700 }}>
-          Get the App
-        </a>
+        <Link href="/" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 16px', borderRadius: 10, textDecoration: 'none', fontFamily: sans, fontSize: 13, fontWeight: 700 }}>
+          Chef Jen&rsquo;s Kitchen
+        </Link>
       </div>
 
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 20px 64px' }}>

@@ -31,9 +31,9 @@ export default async function TipsPage() {
         <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 20, fontFamily: 'Georgia, serif', fontWeight: 700, color: '#2C1810' }}>MyCompanionApps</span>
         </Link>
-        <a href="https://apps.apple.com/us/app/myrecipe-ai-cooking-companion/id6772163990" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 18px', borderRadius: 10, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 700 }}>
-          Get the App
-        </a>
+        <Link href="/" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 18px', borderRadius: 10, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 700 }}>
+          Chef Jen&rsquo;s Kitchen
+        </Link>
       </div>
 
       {/* Hero: the Chef Jen AI logo says who wrote these tips (approved Nov 2026, design E,
@@ -54,7 +54,7 @@ export default async function TipsPage() {
           Practical kitchen know-how from Chef Jen — the techniques that make a real difference.
         </p>
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 14, color: '#A89990', maxWidth: 480, margin: '0 auto' }}>
-          Want Chef Jen to answer your cooking questions? <a href="https://apps.apple.com/us/app/myrecipe-ai-cooking-companion/id6772163990" style={{ color: '#C8401A', textDecoration: 'none', fontWeight: 600 }}>Download MyRecipe Companion →</a>
+          Want Chef Jen to answer your cooking questions? <Link href="/" style={{ color: '#C8401A', textDecoration: 'none', fontWeight: 600 }}>Chef Jen&rsquo;s Kitchen is coming soon →</Link>
         </p>
       </div>
 
