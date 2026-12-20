@@ -6,10 +6,34 @@
 
 import type { Metadata } from 'next'
 
+// The link preview (iMessage, Facebook, X, Slack…) uses the homepage's own Chef Jen's Kitchen image,
+// not the site-wide MyCompanionApps default in layout.tsx. Recipe and tip pages keep their own previews.
+const TITLE = 'Chef Jen’s Kitchen — Your AI Cooking Companion'
+const DESCRIPTION = 'Where Great Cooking Begins with a Conversation. Built for Your Favorite Recipe App.'
+const SHARE_IMAGE = {
+  url: '/kitchen-home/kitchen-share.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'Chef Jen’s Kitchen — Your AI Cooking Companion. Where Great Cooking Begins with a Conversation.',
+}
+
 export const metadata: Metadata = {
-  title: "Chef Jen's Kitchen — Where Great Cooking Begins with a Conversation",
-  description:
-    "Chef Jen is your AI cooking companion. Talk through any dish, create and tweak the recipe, and send it to the recipe app you already love.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'Chef Jen’s Kitchen',
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [SHARE_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [SHARE_IMAGE.url],
+  },
 }
 
 const CREAM = '#FFF8EF'
