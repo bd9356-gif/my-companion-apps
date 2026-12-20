@@ -86,7 +86,7 @@ export default async function TipsPage() {
           Got a cooking question of your own?
         </h2>
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
-          Have a conversation with Chef Jen in MyRecipe Companion.
+          Have a conversation with Chef Jen in Chef Jen&rsquo;s Kitchen, coming soon to iPhone and the web.
         </p>
         <TrackedLink
           href="/meet-chef-jen"
