@@ -19,32 +19,29 @@ export const metadata: Metadata = {
   description:
     "Where your real life and your AI companion meet.",
   applicationName: "MyCompanionApps",
-  // Open Graph + Twitter Card metadata. Drives the preview image,
-  // title, and description that appear when the URL is shared on
-  // iMessage, WhatsApp, Twitter/X, LinkedIn, Slack, Facebook, etc.
-  // We use a dedicated /og-image.png at the recommended 1200×630 OG ratio
-  // (1.91:1) rather than the page banner — the page banner is cropped to
-  // 3:1 which gets letterboxed or center-cropped by social platforms.
-  // Every shared link now renders cleanly at the size each platform reserves.
+  // Open Graph + Twitter Card metadata: the default link preview (iMessage, WhatsApp, X, LinkedIn,
+  // Slack, Facebook…) for any page that doesn't set its own. Chef Jen's Kitchen branding
+  // (December 2026), the same image as the homepage. 1200×630, the recommended preview size.
+  // Recipe, cooking-tip and other pages with their own previews keep them.
   openGraph: {
     type: "website",
-    siteName: "MyCompanionApps",
-    title: "MyCompanionApps",
-    description: "Where your real life and your AI companion meet.",
+    siteName: "Chef Jen’s Kitchen",
+    title: "Chef Jen’s Kitchen — Your AI Cooking Companion",
+    description: "Where Great Cooking Begins with a Conversation. Built for Your Favorite Recipe App.",
     images: [
       {
-        url: "/og-image.png",
+        url: "/kitchen-home/kitchen-share.jpg",
         width: 1200,
         height: 630,
-        alt: "MyCompanionApps — where your real life and your AI companion meet.",
+        alt: "Chef Jen’s Kitchen — Your AI Cooking Companion. Where Great Cooking Begins with a Conversation.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MyCompanionApps",
-    description: "Where your real life and your AI companion meet.",
-    images: ["/og-image.png"],
+    title: "Chef Jen’s Kitchen — Your AI Cooking Companion",
+    description: "Where Great Cooking Begins with a Conversation. Built for Your Favorite Recipe App.",
+    images: ["/kitchen-home/kitchen-share.jpg"],
   },
 };
 
