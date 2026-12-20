@@ -47,13 +47,6 @@ function SendIcon() {
     </svg>
   )
 }
-function Sparkle() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="#1E3A8A" aria-hidden="true">
-      <path d="M12 2l1.8 5.6L19.5 9l-5.7 1.5L12 16l-1.8-5.5L4.5 9l5.7-1.4L12 2Zm7 12 .9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14Z" />
-    </svg>
-  )
-}
 
 const BENEFITS = [
   { icon: <ChatIcon />, text: 'Chat with Chef Jen' },
@@ -101,12 +94,13 @@ export default function Home() {
 
       {/* ── Opening ──────────────────────────────────────────── */}
       <section className="relative overflow-hidden" style={{ background: `linear-gradient(180deg, ${CREAM} 0%, #FBEBDA 100%)` }}>
-        <div className="max-w-2xl mx-auto px-5 pt-8 md:pt-14 text-center">
-          <p className="inline-flex items-center gap-1.5 rounded-full border bg-white/80 px-4 py-1.5 text-[15px] font-semibold" style={{ borderColor: '#D9DDE8', color: '#1E3A8A' }}>
-            <Sparkle /> Your AI Cooking Companion
-          </p>
+        <div className="max-w-2xl mx-auto px-5 pt-6 md:pt-10 text-center">
+          {/* the Chef Jen's Kitchen banner (logo, name and "Your AI Cooking Companion"), same branding as the app */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/kitchen-home/chef-jens-kitchen-banner.png" alt="Chef Jen's Kitchen — Your AI Cooking Companion"
+            width={1400} height={366} className="block mx-auto w-[88%] max-w-[340px] sm:max-w-[420px] md:max-w-[500px] h-auto" />
 
-          <h1 className="mt-5 text-[34px] leading-[1.12] md:text-[52px] font-bold italic" style={{ fontFamily: SERIF }}>
+          <h1 className="mt-4 md:mt-6 text-[34px] leading-[1.12] md:text-[52px] font-bold italic" style={{ fontFamily: SERIF }}>
             Where Great Cooking Begins with a{' '}
             <span className="relative inline-block">
               Conversation.
