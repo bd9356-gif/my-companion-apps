@@ -7,7 +7,7 @@ import DemoVideo from '../show-me-how/DemoVideo'
 // (full screen on phones), then the visitor's two choices and Explore More Than Recipes.
 // Simple. Helpful. Human. — an introduction, not a feature tour.
 
-const TITLE = 'Meet Chef Jen — Your AI Cooking Companion | MyRecipe Companion'
+const TITLE = 'Meet Chef Jen — Your AI Cooking Companion | Chef Jen’s Kitchen'
 const DESCRIPTION = 'Meet Chef Jen, your personal AI cooking companion. Ask questions, share cooking ideas, and discover how a simple conversation can help in your kitchen.'
 const OG_IMAGE = { url: '/meet-chef-jen-og.jpg', width: 1200, height: 630, alt: 'Meet Chef Jen — Your AI Cooking Companion' }
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: [OG_IMAGE],
     type: 'website',
-    siteName: 'MyRecipe Companion',
+    siteName: 'Chef Jen’s Kitchen',
   },
   twitter: { card: 'summary_large_image', title: 'Meet Chef Jen — Your AI Cooking Companion', description: DESCRIPTION, images: [OG_IMAGE.url] },
 }
@@ -45,7 +45,7 @@ export default function MeetChefJenPage() {
 
       {/* Header */}
       <div style={{ borderBottom: '1px solid #F0EBE3', padding: '9px 20px' }}>
-        <Link href="/myrecipe" style={{ textDecoration: 'none', fontFamily: sans, fontSize: 14, fontWeight: 600, color: '#A89990' }}>MyRecipe Companion</Link>
+        <Link href="/" style={{ textDecoration: 'none', fontFamily: sans, fontSize: 14, fontWeight: 600, color: '#A89990' }}>Chef Jen&rsquo;s Kitchen</Link>
       </div>
 
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 20px 72px' }}>
@@ -81,15 +81,18 @@ export default function MeetChefJenPage() {
             </TrackedLink>
           </div>
 
-          {/* Invitation to the full MyRecipe Companion homepage (Playbill + six cards) */}
+          {/* Invitation to Chef Jen's Kitchen (December 2026: the home page; coming soon) */}
           <TrackedLink
-            href="/myrecipe"
-            event="myrecipe_homepage_click"
+            href="/#how-it-works"
+            event="kitchen_homepage_click"
             params={{ source_type: 'meet_chef_jen', cta_location: 'below_choices' }}
             style={{ display: 'inline-block', marginTop: 18, padding: '8px 10px', fontFamily: sans, fontSize: 16, fontWeight: 700, color: '#2C1810', textDecoration: 'underline', textUnderlineOffset: 4 }}
           >
-            Explore More Than Recipes →
+            See How Chef Jen&rsquo;s Kitchen Works →
           </TrackedLink>
+          <p style={{ fontFamily: sans, fontSize: 14, color: '#78716C', margin: '4px 0 0' }}>
+            Chef Jen&rsquo;s Kitchen is coming soon to iPhone and the web.
+          </p>
         </section>
 
       </main>

@@ -5,14 +5,14 @@ import DemoPage from './DemoPage'
 // Linked from "Show Me How →" on the Meet Chef Jen page.
 
 export const metadata: Metadata = {
-  title: 'Watch Chef Jen Create a Recipe — MyRecipe Companion',
+  title: 'Watch Chef Jen Create a Recipe — Chef Jen’s Kitchen',
   description: 'Have a conversation. Watch the magic happen. See Chef Jen turn a simple request into a finished recipe.',
   openGraph: {
     title: 'Watch Chef Jen Create a Recipe!',
     description: 'Have a conversation. Watch the magic happen.',
     images: ['/videos/chef-jen-got-a-recipe-poster.jpg'],
     type: 'website',
-    siteName: 'MyRecipe Companion',
+    siteName: 'Chef Jen’s Kitchen',
   },
 }
 
@@ -23,15 +23,16 @@ const VIDEO = { src: '/videos/chef-jen-got-a-recipe.mp4', poster: '/videos/chef-
 export default function ShowMeHowPage() {
   return (
     <DemoPage
-      back={{ href: '/', label: 'MyCompanionApps' }}
+      back={{ href: '/', label: 'Chef Jen’s Kitchen' }}
       title={<>Watch Chef Jen Create a&nbsp;Recipe!</>}
       subtitle="One simple request. Watch Chef Jen bring it to life."
       video={VIDEO}
       closingTitle={<>Now Imagine What Chef Jen Could Create With&nbsp;You!</>}
       closingText="Your next great recipe could start with one simple idea."
       tryLabel="Ready to Create Your Own?"
-      learnLabel="Want to Know What Else MyRecipe Companion Can Do?"
+      learnLabel="Want to Know What Else Chef Jen Can Do?"
       source="show_me_how"
+      kitchenComingSoon
     />
   )
 }

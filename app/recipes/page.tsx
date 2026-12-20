@@ -11,14 +11,14 @@ import FacebookGroupCta from '../components/FacebookGroupCta'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Chef Jen Recipes — MyRecipe Companion',
+  title: 'Chef Jen Recipes — Chef Jen’s Kitchen',
   description: 'Beautiful recipes created by Chef Jen, your AI cooking companion. Everyday Favorites and Crowd-Pleaser Classics.',
   openGraph: {
     title: 'Chef Jen Recipes',
     description: 'Beautiful recipes created by Chef Jen, your AI cooking companion.',
     images: ['https://epgtahifcphwjifxmxst.supabase.co/storage/v1/object/public/personal_recipes/recipe-photos/1790286408639-gbgudepbf9a.jpg'],
     type: 'website',
-    siteName: 'MyRecipe Companion',
+    siteName: 'Chef Jen’s Kitchen',
   },
 }
 

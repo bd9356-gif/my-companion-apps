@@ -14,11 +14,11 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const tip = await getPublishedTip(slug)
-  if (!tip) return { title: 'Chef Jen Cooking Tips — MyRecipe Companion' }
+  if (!tip) return { title: 'Chef Jen Cooking Tips — Chef Jen’s Kitchen' }
   return {
-    title: `${tip.title} — Chef Jen | MyRecipe Companion`,
+    title: `${tip.title} — Chef Jen | Chef Jen’s Kitchen`,
     description: tip.preview,
-    openGraph: { title: `${tip.title} — Chef Jen`, description: tip.preview, images: [TIP_OG_IMAGE], type: 'article', siteName: 'MyRecipe Companion' },
+    openGraph: { title: `${tip.title} — Chef Jen`, description: tip.preview, images: [TIP_OG_IMAGE], type: 'article', siteName: 'Chef Jen’s Kitchen' },
   }
 }
 

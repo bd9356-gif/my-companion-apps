@@ -8,13 +8,13 @@ import { TIP_OG_IMAGE } from './ogImage'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Chef Jen Cooking Tips — MyRecipe Companion',
+  title: 'Chef Jen Cooking Tips — Chef Jen’s Kitchen',
   description: 'Practical cooking tips and kitchen wisdom from Chef Jen, your personal AI cooking companion. Learn techniques that actually make a difference.',
   openGraph: {
     title: 'Chef Jen Cooking Tips',
     description: 'Practical cooking tips and kitchen wisdom from Chef Jen.',
     type: 'website',
-    siteName: 'MyRecipe Companion',
+    siteName: 'Chef Jen’s Kitchen',
     images: [TIP_OG_IMAGE],
   },
 }

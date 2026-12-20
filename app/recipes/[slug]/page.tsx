@@ -16,9 +16,9 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const recipe = await getPublishedRecipe(slug)
-  if (!recipe) return { title: 'Chef Jen Recipes — MyRecipe Companion' }
+  if (!recipe) return { title: 'Chef Jen Recipes — Chef Jen’s Kitchen' }
   return {
-    title: `${recipe.title} — Chef Jen | MyRecipe Companion`,
+    title: `${recipe.title} — Chef Jen | Chef Jen’s Kitchen`,
     description: recipe.description,
     openGraph: {
       title: `${recipe.title} — Created by Chef Jen`,
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         alt: recipe.title,
       }],
       type: 'article',
-      siteName: 'MyRecipe Companion',
+      siteName: 'Chef Jen’s Kitchen',
     },
   }
 }
