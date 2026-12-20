@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-base font-bold text-stone-800 mb-2">Information We Collect</h2>
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
-              <li><strong>Account information:</strong> When you sign in with Apple or Google, we collect your name and email address.</li>
+              <li><strong>Account information:</strong> When you sign in with Apple or Google, we collect your name and email address. The Chef Jen's Kitchen iPhone app asks Apple only for your email address.</li>
               <li><strong>App content:</strong> Content you create in our apps — recipes, notes, golf rounds, journal entries, photos, and your conversations with Chef Jen — is stored in your account.</li>
               <li><strong>Usage data:</strong> We collect basic usage information (feature usage counts, subscription tier) to operate and improve our apps. In Chef Jen's Kitchen we also keep a record of each AI request made for your account, such as a reply or a recipe picture, and its estimated cost. This helps us run the service and set fair limits.</li>
               <li><strong>Device information:</strong> Standard device and OS information collected by Apple for crash reporting and analytics.</li>
@@ -71,15 +71,17 @@ export default function PrivacyPage() {
             <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">What Kitchen keeps</h3>
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
               <li>Your conversations with Chef Jen: your messages, her replies, and each conversation's title.</li>
-              <li>Messages you bookmark.</li>
+              <li>Messages you bookmark, and notes you save.</li>
               <li>Your Recipe History: a short record of recipes you created, printed or sent (the title and what happened, not the full recipe).</li>
               <li>Recipe pictures, which are created by AI from the recipe. Kitchen doesn't ask for or upload your own photos.</li>
               <li>A record of AI use for your account, as described above.</li>
             </ul>
             <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">How Kitchen uses AI</h3>
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
-              <li>When you send a message, your message and the conversation so far go to Anthropic (Claude) so Chef Jen can reply.</li>
-              <li>When a recipe picture is made, the recipe's title and description go to OpenAI to create the image.</li>
+              <li><strong>We ask first.</strong> Before you can use Chef Jen, Kitchen explains which outside AI services it uses and asks for your OK. Nothing is sent to them until you agree. Your agreement is saved with your account, and you can review it anytime under <strong>AI Services</strong> at the bottom of Kitchen's home page.</li>
+              <li>When you send a message, your message, the conversation so far, and any recipe or note you're discussing go to Anthropic (Claude) so Chef Jen can reply.</li>
+              <li>When you add a recipe picture, the recipe's title and description go to OpenAI to create the image.</li>
+              <li>Your name and email address are not sent to either service.</li>
               <li>AI replies can be wrong. See our <a href="/terms" className="text-orange-700 underline hover:text-orange-900">Terms of Use</a> for food-safety guidance.</li>
             </ul>
             <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">Sending a recipe to another app</h3>
@@ -97,15 +99,21 @@ export default function PrivacyPage() {
               <li><strong>Conversations, bookmarks and Recipe History:</strong> until you delete the conversation or your account is deleted.</li>
               <li><strong>A recipe you're working on:</strong> discarded when you leave its conversation or delete it. Your Recipe History keeps only the short record.</li>
               <li><strong>Import pages:</strong> removed after 24 hours.</li>
-              <li><strong>Pictures from sent recipes:</strong> kept so they keep working in the app you sent them to, until you ask us to remove them. They stay viewable at their web address even after you delete the conversation or your account, unless you ask us to remove them.</li>
+              <li><strong>Pictures from sent recipes:</strong> kept so they keep working in the app you sent them to, until you use Delete Account in Kitchen or ask us to remove them. Deleting a single conversation doesn't remove them.</li>
+              <li><strong>Your agreement to the AI services:</strong> until you use Delete Account. If you come back, you'll be asked again.</li>
               <li><strong>Records of AI use:</strong> kept for accounting. They don't contain your messages. If your account is deleted, they're kept without your name.</li>
             </ul>
             <h3 className="text-sm font-bold text-stone-800 mt-5 mb-2">Deleting your Kitchen information</h3>
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
               <li><strong>One conversation:</strong> delete it from your Kitchen Journal. This removes its messages, bookmarks, Recipe History and any recipe you were working on in it.</li>
-              <li><strong>Only your Kitchen information:</strong> email <a href="mailto:support@mycompanionapps.com" className="text-orange-700 underline hover:text-orange-900">support@mycompanionapps.com</a> from the email address you sign in with. We'll delete your Kitchen conversations, bookmarks, Recipe History and recipe pictures. For pictures from recipes sent more than 24 hours earlier, include their web addresses. Your MyRecipe Companion collection isn't affected.</li>
-              <li><strong>Your entire account:</strong> Chef Jen's Kitchen and MyRecipe Companion use the same account. <strong>Delete Account in MyRecipe Companion deletes the whole account, including your Kitchen information.</strong> You can also email us to delete your entire account.</li>
-              <li><strong>Pictures from sent recipes:</strong> if you use Delete Account in MyRecipe Companion, email us as well if you want these pictures removed.</li>
+              <li><strong>Delete Account in Chef Jen's Kitchen:</strong> tap <strong>Delete Account</strong> at the bottom of Kitchen's home page, on iPhone or the web. This permanently deletes all your Kitchen conversations, bookmarks, notes, Recipe History, recipes and recipe pictures, including the pictures of recipes you've sent to other apps (they'll stop showing there), and your agreement to the AI services.
+                <ul className="list-[circle] pl-5 mt-2 space-y-1">
+                  <li>If you don't use MyRecipe Companion, your sign-in account is deleted too. If you signed in with Apple on iPhone, Kitchen's Sign in with Apple access is also revoked.</li>
+                  <li>If you also use MyRecipe Companion, your sign-in and your MyRecipe recipes are kept. To delete those as well, use Delete Account in MyRecipe Companion.</li>
+                </ul>
+              </li>
+              <li><strong>Your entire account:</strong> Chef Jen's Kitchen and MyRecipe Companion use the same account. <strong>Delete Account in MyRecipe Companion deletes the whole account, including your Kitchen information.</strong> If you do this, email us as well if you want pictures from sent recipes removed. You can also email us to delete your entire account.</li>
+              <li><strong>Recipes sent before December 20, 2026:</strong> some of these pictures can't be traced to your account. To have one removed, email <a href="mailto:support@mycompanionapps.com" className="text-orange-700 underline hover:text-orange-900">support@mycompanionapps.com</a> with its web address.</li>
               <li>In every case, records of AI use are kept without your name, as described above.</li>
             </ul>
           </section>
@@ -115,7 +123,7 @@ export default function PrivacyPage() {
             <ul className="text-sm leading-relaxed space-y-2 list-disc pl-4">
               <li>In MyRecipe Companion, you can delete your account and its data from within the app. Because Chef Jen's Kitchen uses the same account, this also deletes your Kitchen information.</li>
               <li>In MyGolf Companion, Delete Account removes your golf data. To remove your sign-in record too, email us.</li>
-              <li>For Chef Jen's Kitchen, see "Deleting your Kitchen information" above.</li>
+              <li>In Chef Jen's Kitchen, use Delete Account at the bottom of the home page, on iPhone or the web. See "Deleting your Kitchen information" above.</li>
               <li>You can contact us to request data export or deletion</li>
               <li>You can manage subscriptions purchased through Apple at any time in your Apple ID settings</li>
             </ul>
