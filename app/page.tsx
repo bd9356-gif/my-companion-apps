@@ -5,7 +5,6 @@
 // are unchanged; this file is only the home page.
 
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: "Chef Jen's Kitchen — Where Great Cooking Begins with a Conversation",
@@ -60,14 +59,8 @@ export default function Home() {
 
       {/* ── Header ───────────────────────────────────────────── */}
       <header className="sticky top-0 z-20 border-b" style={{ backgroundColor: '#FFFFFF', borderColor: '#EFE4D6' }}>
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Chef Jen's Kitchen home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/kitchen-home/chef-jen-badge-small.png" alt="" width={40} height={38} className="w-10 h-auto" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/kitchen-home/chef-jens-kitchen-title.png" alt="Chef Jen's Kitchen" width={1000} height={189} className="w-36 sm:w-44 h-auto" />
-          </Link>
-
+        {/* the Chef Jen's Kitchen banner below the header is the brand, so the header holds only the links */}
+        <div className="max-w-5xl mx-auto px-4 h-14 md:h-16 flex items-center gap-3">
           <nav className="hidden md:flex items-center gap-6 ml-auto text-[15px] font-semibold" aria-label="Main">
             {NAV.map((n) => (
               <a key={n.href} href={n.href} className="hover:underline underline-offset-4" style={{ color: CHOCOLATE }}>{n.label}</a>
@@ -101,16 +94,10 @@ export default function Home() {
             width={1400} height={366} className="block mx-auto w-[88%] max-w-[340px] sm:max-w-[420px] md:max-w-[500px] h-auto" />
 
           <h1 className="mt-4 md:mt-6 text-[34px] leading-[1.12] md:text-[52px] font-bold italic" style={{ fontFamily: SERIF }}>
-            Where Great Cooking Begins with a{' '}
-            <span className="relative inline-block">
-              Conversation.
-              <svg className="absolute left-0 -bottom-2 w-full" height="10" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M4 7 C 80 1, 220 1, 296 7" stroke={ORANGE} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-              </svg>
-            </span>
+            Where Great Cooking Begins with a Conversation.
           </h1>
 
-          <p className="mt-6 text-[21px] md:text-[26px] font-bold italic" style={{ color: '#C2410C' }}>
+          <p className="mt-5 text-[21px] md:text-[26px] font-bold italic" style={{ color: '#C2410C' }}>
             Built for Your Favorite Recipe App.
           </p>
           <p className="mt-2 text-[17px] md:text-[19px] font-medium leading-snug">
