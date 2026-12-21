@@ -19,9 +19,16 @@ export const metadata: Metadata = {
   },
 }
 
+const MAX_FEATURED = 6  // tips shown at a time
+
 export default async function TipsPage() {
   const live = await getPublishedTips()
-  const allTips = live.map((t) => ({ slug: t.slug, title: t.title, preview: t.preview, category: 'Chef Jen Tip' }))
+  // Featured tips only (December 2026): the tips given a Featured Tip Order in /admin, in that
+  // order, at most MAX_FEATURED. None featured → the newest published tips, so the page is never
+  // empty. Every published tip keeps its own page (/tips/<slug>), so shared links still work.
+  const featured = live.filter((t) => t.featuredRank != null).sort((a, b) => (a.featuredRank as number) - (b.featuredRank as number))
+  const shown = featured.length ? featured.slice(0, MAX_FEATURED) : live.slice(-MAX_FEATURED).reverse()
+  const allTips = shown.map((t) => ({ slug: t.slug, title: t.title, preview: t.preview, category: 'Chef Jen Tip' }))
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#FFFDF9', fontFamily: 'Georgia, serif' }}>

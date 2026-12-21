@@ -217,6 +217,7 @@ export interface PublicTip {
   sections: { heading: string; content: string }[]
   bottomLine: string
   preview: string
+  featuredRank?: number | null // Featured Tip Order (set in /admin): 1, 2, 3 …; null = not featured
 }
 
 type NoteRow = { id: string; title: string | null; question: string | null; content: string | null; web_slug: string }
@@ -271,7 +272,20 @@ export async function getPublishedTips(): Promise<PublicTip[]> {
     .not('web_slug', 'is', null)
     .order('created_at', { ascending: true })
   if (error) { console.error('getPublishedTips', error.message); return [] }
-  return (data as NoteRow[]).map(toPublicTip)
+  const tips = (data as NoteRow[]).map((n) => ({ id: n.id, tip: toPublicTip(n) }))
+  // Featured order, read separately so the page still works if it can't be read
+  // (for example before supabase/004_featured_tip_order.sql has been run).
+  const { data: ranks, error: rankError } = await sb
+    .from('notes')
+    .select('id, web_featured_rank')
+    .eq('published', true)
+    .not('web_featured_rank', 'is', null)
+  if (rankError) console.error('getPublishedTips (featured order)', rankError.message)
+  else {
+    const rankOf = new Map((ranks as { id: string; web_featured_rank: number }[]).map((r) => [r.id, r.web_featured_rank]))
+    for (const t of tips) t.tip.featuredRank = rankOf.get(t.id) ?? null
+  }
+  return tips.map((t) => t.tip)
 }
 
 export async function getPublishedTip(slug: string): Promise<PublicTip | null> {

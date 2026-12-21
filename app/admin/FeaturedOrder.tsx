@@ -1,14 +1,23 @@
 'use client'
 
-// /admin — Featured Recipe Order (Dec 2026). Pick published recipes to show first on the Recipe
-// Collection, drag them into order (finger on iPhone/iPad, mouse on desktop) and Save Order.
-// Removing one here only un-features it; it stays in the collection. Saved through
-// /api/admin/featured; the public page reads it live (no redeploy).
+// /admin — Featured Recipe Order and Featured Tip Order (Dec 2026). Pick published recipes (or
+// tips) to show on the Recipe Collection (or Cooking Tips page), drag them into order (finger on
+// iPhone/iPad, mouse on desktop) and Save Order. Only the first SHOWN appear on the page.
+// Removing one here only un-features it; it stays published and its own page keeps working.
+// Saved through /api/admin/featured (?kind=tips for tips); the public pages read it live.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 
-type Recipe = { id: string; title: string | null; photo_url: string | null; published: boolean }
+type Item = { id: string; title: string | null; photo_url?: string | null; published: boolean }
+type Kind = 'recipes' | 'tips'
+
+export const SHOWN = 6   // the public pages show the first 6 featured
+
+const WORDS = {
+  recipes: { heading: 'Featured Recipe Order', page: 'Recipes page', one: 'recipe', find: 'Find a recipe…', sql: '003_featured_recipe_order.sql' },
+  tips: { heading: 'Featured Tip Order', page: 'Cooking Tips page', one: 'tip', find: 'Find a tip…', sql: '004_featured_tip_order.sql' },
+} as const
 
 const ACCENT = '#C8401A'
 const card: React.CSSProperties = { backgroundColor: 'white', border: '1px solid #E7E5E4', borderRadius: 14 }
@@ -20,7 +29,10 @@ function Thumb({ url }: { url: string | null }) {
     : <div style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: '#F5F5F4', flexShrink: 0 }} />
 }
 
-export default function FeaturedOrder({ session, recipes }: { session: Session; recipes: Recipe[] }) {
+export default function FeaturedOrder({ session, kind = 'recipes', items }: { session: Session; kind?: Kind; items: Item[] }) {
+  const w = WORDS[kind]
+  const api = kind === 'tips' ? '/api/admin/featured?kind=tips' : '/api/admin/featured'
+  const recipes = items
   const [order, setOrder] = useState<string[]>([])
   const [savedOrder, setSavedOrder] = useState<string[]>([])
   const [ready, setReady] = useState(true)
@@ -35,7 +47,7 @@ export default function FeaturedOrder({ session, recipes }: { session: Session; 
 
   useEffect(() => {
     let alive = true
-    fetch('/api/admin/featured', { headers: { Authorization: `Bearer ${session.access_token}` }, cache: 'no-store' })
+    fetch(api, { headers: { Authorization: `Bearer ${session.access_token}` }, cache: 'no-store' })
       .then((r) => r.json())
       .then((json) => {
         if (!alive) return
@@ -44,9 +56,9 @@ export default function FeaturedOrder({ session, recipes }: { session: Session; 
       })
       .catch(() => alive && setStatus('Could not load the featured order.'))
     return () => { alive = false }
-  }, [session])
+  }, [session, api])
 
-  // Only published recipes can be featured; drop any that were switched off since.
+  // Only published items can be featured; drop any that were switched off since.
   const featured = order.filter((id) => byId.get(id)?.published)
   const changed = featured.join() !== savedOrder.filter((id) => byId.get(id)?.published).join() || featured.length !== savedOrder.length
   const available = published
@@ -84,7 +96,7 @@ export default function FeaturedOrder({ session, recipes }: { session: Session; 
 
   async function saveOrder() {
     setSaving(true); setStatus('')
-    const res = await fetch('/api/admin/featured', {
+    const res = await fetch(api, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ ids: featured }),
@@ -93,38 +105,39 @@ export default function FeaturedOrder({ session, recipes }: { session: Session; 
     setSaving(false)
     if (!res.ok) { setStatus(json.error || `Error ${res.status}`); return }
     setSavedOrder(json.featured || featured); setOrder(json.featured || featured)
-    setStatus('Saved — the Recipe Collection shows this order now.')
+    setStatus(`Saved — the ${w.page} shows this order now.`)
   }
 
   return (
     <div style={{ marginBottom: 32 }}>
-      <h2 style={{ fontSize: 18, margin: '8px 0 4px' }}>Featured Recipe Order</h2>
+      <h2 style={{ fontSize: 18, margin: '8px 0 4px' }}>{w.heading}</h2>
       <p style={{ color: '#78716C', fontSize: 13, margin: '0 0 10px' }}>
-        These show first on the Recipe Collection, in this order. Drag ☰ to rearrange. ✕ removes a recipe from Featured only.
+        The {w.page} shows the first {SHOWN}, in this order. Drag ☰ to rearrange. ✕ removes a {w.one} from Featured only; its own page keeps working.
       </p>
 
       {!ready && (
         <div style={{ ...card, borderColor: '#FCD34D', backgroundColor: '#FFFBEB', color: '#92400E', padding: '10px 14px', fontSize: 14, marginBottom: 12 }}>
-          Run supabase/003_featured_recipe_order.sql in Supabase once to turn this on.
+          Run supabase/{w.sql} in Supabase once to turn this on.
         </div>
       )}
 
       {/* Featured, in order */}
       <div style={{ ...card, overflow: 'hidden', marginBottom: 12 }}>
-        {featured.length === 0 && <div style={{ padding: 16, color: '#78716C', fontSize: 14 }}>No featured recipes — the collection shows in its normal order. Tap + Feature below to add one.</div>}
+        {featured.length === 0 && <div style={{ padding: 16, color: '#78716C', fontSize: 14 }}>{kind === 'tips' ? 'No featured tips — the page shows your 6 newest tips. Tap + Feature below to add one.' : 'No featured recipes. Tap + Feature below to add one.'}</div>}
         {featured.map((id, i) => {
           const r = byId.get(id)!
           const dragging = dragId === id
           return (
             <div key={id} ref={(el) => { if (el) rowRefs.current.set(id, el); else rowRefs.current.delete(id) }}
               style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderTop: i ? '1px solid #F5F5F4' : 'none', backgroundColor: dragging ? '#FEF3E8' : 'white', boxShadow: dragging ? '0 4px 14px rgba(0,0,0,0.12)' : 'none', position: 'relative', zIndex: dragging ? 1 : 0 }}>
-              <button type="button" aria-label={`Drag ${r.title || 'recipe'}`}
+              <button type="button" aria-label={`Drag ${r.title || w.one}`}
                 onPointerDown={(e) => onHandleDown(e, id)} onPointerMove={onHandleMove} onPointerUp={onHandleUp} onPointerCancel={onHandleUp}
                 style={{ width: 44, height: 44, flexShrink: 0, border: 'none', background: 'transparent', fontSize: 22, color: '#78716C', cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' }}>☰</button>
               <span style={{ width: 22, textAlign: 'right', fontWeight: 700, color: ACCENT, fontSize: 15, flexShrink: 0 }}>{i + 1}</span>
-              <Thumb url={r.photo_url} />
-              <div style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title || 'Untitled'}</div>
-              <button type="button" onClick={() => remove(id)} aria-label={`Remove ${r.title || 'recipe'} from Featured`}
+              {kind === 'recipes' && <Thumb url={r.photo_url ?? null} />}
+              <div style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: i >= SHOWN ? 0.55 : 1 }}>{r.title || 'Untitled'}</div>
+              {i >= SHOWN && <span style={{ fontSize: 12, color: '#92400E', flexShrink: 0 }}>not shown</span>}
+              <button type="button" onClick={() => remove(id)} aria-label={`Remove ${r.title || w.one} from Featured`}
                 style={{ width: 40, height: 40, flexShrink: 0, border: '1px solid #E7E5E4', borderRadius: 10, background: 'white', color: '#78716C', fontSize: 16, cursor: 'pointer' }}>✕</button>
             </div>
           )
@@ -143,14 +156,14 @@ export default function FeaturedOrder({ session, recipes }: { session: Session; 
       {/* Published recipes not yet featured */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <div style={{ fontWeight: 600, fontSize: 14, color: '#57534E' }}>Add to Featured</div>
-        <input placeholder="Find a recipe…" value={filter} onChange={(e) => setFilter(e.target.value)}
+        <input placeholder={w.find} value={filter} onChange={(e) => setFilter(e.target.value)}
           style={{ flex: '1 1 160px', padding: '8px 10px', fontSize: 15, border: '1px solid #D6D3D1', borderRadius: 10 }} />
       </div>
       <div style={{ ...card, overflow: 'auto', maxHeight: 340 }}>
-        {available.length === 0 && <div style={{ padding: 14, color: '#78716C', fontSize: 14 }}>{published.length ? 'Nothing else to add.' : 'No published recipes yet.'}</div>}
+        {available.length === 0 && <div style={{ padding: 14, color: '#78716C', fontSize: 14 }}>{published.length ? 'Nothing else to add.' : `No published ${kind} yet.`}</div>}
         {available.map((r, i) => (
           <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderTop: i ? '1px solid #F5F5F4' : 'none' }}>
-            <Thumb url={r.photo_url} />
+            {kind === 'recipes' && <Thumb url={r.photo_url ?? null} />}
             <div style={{ flex: 1, minWidth: 0, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title || 'Untitled'}</div>
             <button type="button" onClick={() => add(r.id)} disabled={!ready}
               style={{ padding: '8px 12px', fontSize: 14, fontWeight: 600, border: `1px solid ${ACCENT}`, color: ACCENT, background: 'white', borderRadius: 10, cursor: ready ? 'pointer' : 'not-allowed', flexShrink: 0 }}>+ Feature</button>

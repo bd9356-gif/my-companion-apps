@@ -174,7 +174,7 @@ export default function AdminPage() {
         {error && <div style={{ ...card, borderColor: '#FCA5A5', backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '10px 14px', fontSize: 14, marginBottom: 16 }}>{error}</div>}
 
         {/* Featured Recipe Order — what shows first on the Recipe Collection */}
-        {session && <FeaturedOrder session={session} recipes={recipes} />}
+        {session && <FeaturedOrder session={session} kind="recipes" items={recipes} />}
 
         {/* Recipes */}
         <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesPublished} published of {recipes.length}</span></h2>
@@ -205,6 +205,9 @@ export default function AdminPage() {
             </div>
           ))}
         </div>
+
+        {/* Featured Tip Order — what shows on the Cooking Tips page */}
+        {session && <FeaturedOrder session={session} kind="tips" items={tips} />}
 
         {/* Tips */}
         <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Chef Jen Tips <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {tipsPublished} published of {tips.length}</span></h2>
