@@ -1,6 +1,7 @@
-// Cooking Tips pictures (Dec 2026 — Bill's approved design, k1). Every tip gets its own picture,
-// made from its question: the kitchen scene with the "Cooking Tips" heading and the Chef Jen
-// watermark (assets/og-brand/tips-bg-*.jpg, made from Bill's blank master-tips.png), and the
+// Cooking Questions pictures (Dec 2026 — Bill's "Chef Jen's Kitchen — Cooking Questions" artwork, k2).
+// Every question gets its own picture, made from its question: the kitchen scene with the
+// "Chef Jen's Kitchen / Cooking Questions" heading (assets/og-brand/tips-bg-*.jpg, made from Bill's
+// blank 1122 × 1402 artwork; the Pinterest one has the table extended above and below), and the
 // question written on the parchment card in Kaushan Script, sized to fit, with an orange swash.
 //   Facebook: 1080 × 1350 (4:5). The orange "Chef Jen's answer is in the comments 👇" bar is
 //             optional (off unless asked for).
@@ -15,7 +16,7 @@ import { kaushanWidth } from '../recipeCard/fontMetrics'
 
 // Bump when the design changes, so every tip gets a fresh picture address (CDN cache).
 // Keep in step with the recipe site (jen-ai-companion lib/tip_picture.js).
-export const TIP_DESIGN = 'k1'
+export const TIP_DESIGN = 'k2'
 
 /** Short hash of the design and question, so an edited question gets a fresh picture. */
 export function tipVersion(question: string): string {
@@ -35,17 +36,17 @@ export type TipFormat = 'fb' | 'pin'
 export interface TipOptions { format?: TipFormat; bar?: boolean }
 
 // Each background is the master scene scaled (s) and shifted (dx, dy); positions below are in
-// the master's pixels (1036 × 1518) and mapped into each format.
+// the artwork's pixels (1122 × 1402) and mapped into each format.
 const FORMATS = {
-  fb: { w: 1080, h: 1350, s: 0.96, dx: 42, dy: -58, bg: 'tips-bg-fb.jpg' },
-  pin: { w: 1000, h: 1500, s: 1500 / 1518, dx: -12, dy: 0, bg: 'tips-bg-pin.jpg' },
+  fb: { w: 1080, h: 1350, s: 1080 / 1122, dx: 0, dy: 0, bg: 'tips-bg-fb.jpg' },
+  pin: { w: 1000, h: 1500, s: 1000 / 1042, dx: -38, dy: 38, bg: 'tips-bg-pin.jpg' },
 } as const
 
 // Where the question goes on the parchment card (master pixels): left, top, right, bottom.
-const CARD = [150, 450, 800, 1040]
-const CARD_WITH_BAR = [150, 440, 800, 1010]
+const CARD = [185, 655, 935, 1035]
+const CARD_WITH_BAR = [185, 650, 935, 1000]
 // The optional answer bar: centered across the card's lower edge.
-const BAR = { cx: 518, cy: 1110, w: 900, h: 96 }
+const BAR = { cx: 565, cy: 1100, w: 900, h: 96 }
 
 const C = { ink: '#2A1208', swash: '#F07814', answer: '#FFE45C' }
 
