@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { Fragment, type ReactNode } from 'react'
 import { getPublishedRecipes } from '@/lib/publishing'
 import { RecipeCard, type RecipeCardData } from './RecipeCard'
-import RecipeSearch from './RecipeSearch'
 import ChefJenStoryStrip from './ChefJenStoryStrip'
 import FacebookGroupCta from '../components/FacebookGroupCta'
 
@@ -12,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Chef Jen Recipes — Chef Jen’s Kitchen',
-  description: 'Beautiful recipes created by Chef Jen, your AI cooking companion. Everyday Favorites and Crowd-Pleaser Classics.',
+  description: 'Featured recipes created by Chef Jen, your AI cooking companion.',
   openGraph: {
     title: 'Chef Jen Recipes',
     description: 'Beautiful recipes created by Chef Jen, your AI cooking companion.',
@@ -43,23 +42,20 @@ function CollectionSection({ title, subtitle, recipes, inserts = {} }: { title: 
   )
 }
 
+const MAX_FEATURED = 6  // featured recipes shown at a time
 const STORY_AFTER = 6   // story strip appears after the 6th displayed recipe
 const GROUP_AFTER = 12  // Facebook CTA appears later, after more cards
 
 export default async function RecipesPage() {
   const live = await getPublishedRecipes()
   const card = ({ slug, title, description, photo }: RecipeCardData): RecipeCardData => ({ slug, title, description, photo })
-  // Featured Recipe Order (set in /admin): those recipes come first, in that order, and are
-  // not repeated in their own collection below. With none featured the page is unchanged.
+  // Featured recipes only (December 2026): the recipes given a Featured Recipe Order in /admin,
+  // in that order, at most MAX_FEATURED at a time. No search box and no other collections; every
+  // published recipe keeps its own page (/recipes/<slug>), so shared links still work.
   const featured = live.filter((r) => r.featuredRank != null).sort((a, b) => (a.featuredRank as number) - (b.featuredRank as number))
-  const featuredIds = new Set(featured.map((r) => r.id))
-  const inCollection = (key: string): RecipeCardData[] =>
-    live.filter((r) => r.collection === key && !featuredIds.has(r.id)).map(card)
 
   const sections = [
-    { title: 'Featured Recipes', subtitle: 'Chef Jen’s picks right now.', recipes: featured.map(card) },
-    { title: 'Everyday Favorites', subtitle: 'Easy, satisfying recipes made for real life.', recipes: inCollection('everyday-favorites') },
-    { title: 'Crowd-Pleaser Classics', subtitle: 'Familiar favorites worth making again and again.', recipes: inCollection('crowd-pleaser-classics') },
+    { title: 'Featured Recipes', subtitle: 'Chef Jen’s picks right now.', recipes: featured.slice(0, MAX_FEATURED).map(card) },
   ]
   const total = sections.reduce((n, s) => n + s.recipes.length, 0)
   // Facebook CTA goes after more cards; with a short list it lands on the last card,
@@ -105,8 +101,7 @@ export default async function RecipesPage() {
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', maxWidth: 520, margin: '0 auto', lineHeight: 1.5 }}>Every recipe here was created by Chef Jen. Imagine what she could create for you.</p>
       </div>
 
-      {/* Search box, then the sections — while someone is searching, matching recipes replace them. */}
-      <RecipeSearch recipes={sections.flatMap((s) => s.recipes)}>
+      <div>
         {/* Sections in order (Featured first when there is one), a thin line between them. */}
         {sections.map((s, i) => {
           if (s.recipes.length === 0) return null
@@ -122,7 +117,7 @@ export default async function RecipesPage() {
             </Fragment>
           )
         })}
-      </RecipeSearch>
+      </div>
 
       <div style={{ backgroundColor: '#FEF3E8', borderTop: '1px solid #F5D9C0', padding: '48px 24px', textAlign: 'center' }}>
         <h2 style={{ fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 700, color: '#2C1810', marginBottom: 12 }}>Want Chef Jen to cook for you?</h2>
