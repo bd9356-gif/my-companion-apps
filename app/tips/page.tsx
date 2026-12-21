@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getPublishedTips } from '@/lib/publishing'
 import TrackedLink from '../recipes/TrackedLink'
 import { TIP_OG_IMAGE } from './ogImage'
+import ComingSoonBanner from '../components/ComingSoonBanner'
 
 // Live: the tips list is exactly the tips published in /admin (Supabase).
 export const dynamic = 'force-dynamic'
@@ -60,9 +61,7 @@ export default async function TipsPage() {
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 18, color: '#78716C', maxWidth: 560, margin: '0 auto 12px', lineHeight: 1.6 }}>
           Practical kitchen know-how from Chef Jen — the techniques that make a real difference.
         </p>
-        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 14, color: '#A89990', maxWidth: 480, margin: '0 auto' }}>
-          Want Chef Jen to answer your cooking questions? <Link href="/" style={{ color: '#C8401A', textDecoration: 'none', fontWeight: 600 }}>Chef Jen&rsquo;s Kitchen is coming soon →</Link>
-        </p>
+        <ComingSoonBanner />
       </div>
 
       {/* Tips Grid */}
