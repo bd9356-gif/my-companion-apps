@@ -45,7 +45,7 @@ const SERIF = '"New York", "Iowan Old Style", Georgia, "Times New Roman", serif'
 const NAV = [
   { label: 'How It Works', href: '#how-it-works' },
   { label: 'Recipes', href: '/recipes' },
-  { label: 'Cooking Tips', href: '/tips' },
+  { label: 'Featured Questions', href: '/tips' },
   { label: 'Meet Chef Jen', href: '/meet-chef-jen' },
 ]
 

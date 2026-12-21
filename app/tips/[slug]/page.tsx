@@ -14,7 +14,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const tip = await getPublishedTip(slug)
-  if (!tip) return { title: 'Chef Jen Cooking Tips — Chef Jen’s Kitchen' }
+  if (!tip) return { title: 'Featured Questions with Chef Jen — Chef Jen’s Kitchen' }
   return {
     title: `${tip.title} — Chef Jen | Chef Jen’s Kitchen`,
     description: tip.preview,

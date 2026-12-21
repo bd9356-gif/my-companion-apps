@@ -9,11 +9,11 @@ import ComingSoonBanner from '../components/ComingSoonBanner'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Chef Jen Cooking Tips — Chef Jen’s Kitchen',
-  description: 'Practical cooking tips and kitchen wisdom from Chef Jen, your personal AI cooking companion. Learn techniques that actually make a difference.',
+  title: 'Featured Questions with Chef Jen — Chef Jen’s Kitchen',
+  description: 'Have a cooking question? See what happens when you ask Chef Jen, your personal AI cooking companion.',
   openGraph: {
-    title: 'Chef Jen Cooking Tips',
-    description: 'Practical cooking tips and kitchen wisdom from Chef Jen.',
+    title: 'Featured Questions with Chef Jen',
+    description: 'Have a cooking question? See what happens when you ask Chef Jen, your personal AI cooking companion.',
     type: 'website',
     siteName: 'Chef Jen’s Kitchen',
     images: [TIP_OG_IMAGE],
@@ -29,7 +29,8 @@ export default async function TipsPage() {
   // empty. Every published tip keeps its own page (/tips/<slug>), so shared links still work.
   const featured = live.filter((t) => t.featuredRank != null).sort((a, b) => (a.featuredRank as number) - (b.featuredRank as number))
   const shown = featured.length ? featured.slice(0, MAX_FEATURED) : live.slice(-MAX_FEATURED).reverse()
-  const allTips = shown.map((t) => ({ slug: t.slug, title: t.title, preview: t.preview, category: 'Chef Jen Tip' }))
+  // Featured Questions (Dec 2026): each card shows the question someone asked Chef Jen.
+  const allTips = shown.map((t) => ({ slug: t.slug, title: t.title, category: 'Featured Question' }))
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#FFFDF9', fontFamily: 'Georgia, serif' }}>
@@ -56,10 +57,10 @@ export default async function TipsPage() {
           style={{ display: 'block', width: 'min(300px, 54vw)', height: 'auto', margin: '0 auto 10px' }}
         />
         <h1 style={{ fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 700, color: '#2C1810', margin: '0 0 16px', lineHeight: 1.2 }}>
-          Chef Jen&rsquo;s Cooking Tips
+          Featured Questions with Chef Jen
         </h1>
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 18, color: '#78716C', maxWidth: 560, margin: '0 auto 12px', lineHeight: 1.6 }}>
-          Practical kitchen know-how from Chef Jen — the techniques that make a real difference.
+          Have a cooking question? See what happens when you ask Chef Jen, your personal AI cooking companion.
         </p>
         <ComingSoonBanner />
       </div>
@@ -72,14 +73,11 @@ export default async function TipsPage() {
               <div style={{ display: 'inline-block', backgroundColor: '#FEF3E8', color: '#C8401A', fontSize: 11, fontFamily: 'system-ui, sans-serif', fontWeight: 700, padding: '3px 10px', borderRadius: 100, marginBottom: 14, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 {tip.category}
               </div>
-              <h2 style={{ fontSize: 18, fontWeight: 700, color: '#2C1810', margin: '0 0 10px', lineHeight: 1.3 }}>
-                {tip.title}
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: '#2C1810', margin: '0 0 16px', lineHeight: 1.35 }}>
+                &ldquo;{tip.title}&rdquo;
               </h2>
-              <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 14, color: '#78716C', margin: '0 0 16px', lineHeight: 1.6 }}>
-                {tip.preview}
-              </p>
-              <div style={{ fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 600, color: '#C8401A' }}>
-                Read the tip →
+              <div style={{ fontFamily: 'system-ui, sans-serif', fontSize: 14, fontWeight: 700, color: '#C8401A' }}>
+                See Chef Jen&rsquo;s Answer →
               </div>
             </div>
           </Link>

@@ -15,7 +15,7 @@ export default function TipPage({ tip }: { tip: TipData }) {
       {/* Header */}
       <div style={{ backgroundColor: '#FFFDF9', borderBottom: '1px solid #F0EBE3', padding: '16px 24px', display: 'flex', alignItems: 'center' }}>
         <Link href="/tips" style={{ textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 13, color: '#78716C', fontWeight: 500 }}>
-          ← All Tips
+          ← All Featured Questions
         </Link>
       </div>
 
@@ -24,7 +24,7 @@ export default function TipPage({ tip }: { tip: TipData }) {
         {/* Chef Jen badge */}
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, backgroundColor: '#FEF3E8', border: '1px solid #F5D9C0', borderRadius: 100, padding: '5px 14px', marginBottom: 20 }}>
           <span style={{ fontSize: 14 }}>👩‍🍳</span>
-          <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: 600, color: '#C8401A' }}>Chef Jen Tip</span>
+          <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: 600, color: '#C8401A' }}>Featured Question</span>
         </div>
 
         {/* Title */}
@@ -60,7 +60,7 @@ export default function TipPage({ tip }: { tip: TipData }) {
         </div>
         )}
 
-        {/* One invitation: More Than Recipes → MyRecipe Companion */}
+        {/* After Chef Jen's answer: the website's invitation to Chef Jen's Kitchen (separate from her answer) */}
         <TipFooter tipTitle={tip.title} />
       </div>
 
