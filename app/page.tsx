@@ -147,9 +147,10 @@ export default function Home() {
       {/* ── Opening ──────────────────────────────────────────── */}
       <section style={{ background: `linear-gradient(180deg, ${CREAM} 0%, #F5EEE4 100%)` }}>
         <div className="max-w-5xl mx-auto px-5 pt-8 md:pt-14 pb-12 md:pb-16 md:grid md:grid-cols-2 md:gap-12 md:items-center">
-          <div className="text-center md:text-left">
-            <h1 className="text-[27px] min-[390px]:text-[28px] leading-[1.15] md:text-[36px] font-bold" style={{ fontFamily: SERIF }}>
-              Where Great Cooking Begins with a Conversation.
+          <div className="@container text-center md:text-left">
+            {/* Always two lines: the size follows the column's width (smaller on narrow windows and phones) */}
+            <h1 className="leading-[1.15] font-bold" style={{ fontFamily: SERIF, fontSize: 'clamp(20px, 7cqi, 40px)' }}>
+              Where Great Cooking Begins<br /> with a Conversation.
             </h1>
             <p className="mt-5 text-[21px] md:text-[24px] font-bold italic" style={{ color: ORANGE_TEXT }}>
               Built for Your Favorite Recipe App.
