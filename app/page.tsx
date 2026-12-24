@@ -98,30 +98,56 @@ const STEPS = [
 ]
 
 /** A picture of the app: a phone showing a short conversation and the recipe card it made. */
-function PhonePreview() {
+/** One phone screen for the stacked picture. */
+function Phone({ title, children, className = '', style }: { title: string; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <div className="mx-auto w-[280px] sm:w-[300px] rounded-[42px] p-2.5 shadow-xl" style={{ backgroundColor: INK }} aria-label="Chef Jen’s Kitchen on iPhone: a short conversation and the recipe card it made" role="img">
-      <div className="rounded-[34px] bg-white overflow-hidden">
-        <div className="flex justify-center pt-2.5 pb-1"><div className="h-5 w-24 rounded-full" style={{ backgroundColor: INK }} /></div>
-        <p className="text-center text-[13px] font-bold pb-2 border-b" style={{ borderColor: LINE }}>Create a recipe</p>
-        <div className="p-3 space-y-2.5 text-[13px] leading-snug text-left">
-          <p className="ml-10 rounded-2xl px-3 py-2 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>
-            Something cozy with chicken and white wine for four?
-          </p>
-          <p className="mr-10 rounded-2xl px-3 py-2" style={{ backgroundColor: GRAY }}>
-            Let&rsquo;s make chicken in a white wine, shallot and garlic sauce. Here&rsquo;s your card.
-          </p>
-          <div className="rounded-2xl border p-3" style={{ borderColor: LINE }}>
-            <p className="text-[10px] font-bold tracking-wider" style={{ color: ORANGE_TEXT }}>RECIPE CARD</p>
-            <p className="mt-0.5 text-[15px] font-bold leading-snug" style={{ fontFamily: SERIF }}>White Wine Chicken with Shallots</p>
-            <p className="mt-0.5 text-[11px]" style={{ color: MUTED }}>Serves 4 · Prep 10 min · Cook 20 min</p>
-            <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold text-white" style={{ backgroundColor: ORANGE }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
-              Send to Recipe App
-            </p>
-          </div>
-        </div>
+    <div className={`absolute w-[210px] rounded-[34px] p-2 shadow-xl ${className}`} style={{ backgroundColor: INK, ...style }}>
+      <div className="rounded-[27px] bg-white overflow-hidden h-[400px]">
+        <div className="flex justify-center pt-2 pb-1"><div className="h-4 w-20 rounded-full" style={{ backgroundColor: INK }} /></div>
+        <p className="text-center text-[12px] font-bold pb-1.5 border-b" style={{ borderColor: LINE }}>{title}</p>
+        <div className="p-2.5 space-y-2 text-[11.5px] leading-snug text-left">{children}</div>
       </div>
+    </div>
+  )
+}
+
+/** The picture of the app (Dec 24): three phones — Chat (left), Create a Recipe (front), Your Kitchen Journal (right). */
+function PhoneStack() {
+  return (
+    <div className="mx-auto w-[460px] h-[430px] relative origin-top scale-[0.76] -mb-[103px] min-[414px]:scale-[0.85] min-[414px]:-mb-[65px] sm:scale-100 sm:mb-0 left-1/2 -translate-x-1/2"
+      role="img" aria-label="Chef Jen’s Kitchen on iPhone: a conversation, the recipe it made, and your Kitchen Journal">
+      {/* left: Chat with Chef Jen */}
+      <Phone title="Chat with Chef Jen" className="left-0 top-8 -rotate-6 opacity-95">
+        <p className="ml-6 rounded-2xl px-2.5 py-1.5 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>My white wine pan sauce keeps breaking. What am I doing wrong?</p>
+        <p className="mr-6 rounded-2xl px-2.5 py-1.5" style={{ backgroundColor: GRAY }}>Usually the pan&rsquo;s too hot. Take it off the heat and add the butter a little at a time.</p>
+        <p className="ml-6 rounded-2xl px-2.5 py-1.5 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>That helps! Can you make me a recipe with chicken?</p>
+      </Phone>
+      {/* right: Your Kitchen Journal */}
+      <Phone title="Your Kitchen Journal" className="right-0 top-8 rotate-6 opacity-95">
+        <div className="flex flex-wrap gap-1 text-[10px] font-semibold">
+          <span className="rounded-full px-2 py-0.5 text-white" style={{ backgroundColor: ORANGE }}>Conversations</span>
+          <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: GRAY }}>Recipes</span>
+          <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: GRAY }}>Favorites</span>
+        </div>
+        <p className="pt-1 text-[10px] font-bold tracking-wider" style={{ color: MUTED }}>DECEMBER</p>
+        <p className="font-semibold">Fixing a broken pan sauce</p>
+        <p className="font-semibold">Ideas for Christmas Eve fish</p>
+        <p className="font-semibold">Weeknight soup swaps</p>
+      </Phone>
+      {/* front: Create a Recipe */}
+      <Phone title="Create a recipe" className="left-1/2 -translate-x-1/2 top-0 z-10 shadow-2xl">
+        <p className="mr-6 rounded-2xl px-2.5 py-1.5" style={{ backgroundColor: GRAY }}>Let&rsquo;s make white wine chicken with shallots. Here&rsquo;s your card.</p>
+        <div className="rounded-2xl border p-2.5" style={{ borderColor: LINE }}>
+          <p className="text-[9px] font-bold tracking-wider" style={{ color: ORANGE_TEXT }}>RECIPE CARD</p>
+          <p className="mt-0.5 text-[14px] font-bold leading-snug" style={{ fontFamily: SERIF }}>White Wine Chicken with Shallots</p>
+          <p className="mt-0.5 text-[10px]" style={{ color: MUTED }}>Serves 4 · Prep 10 min · Cook 20 min</p>
+          <p className="mt-1.5 text-[10.5px]" style={{ color: MUTED }}>Chicken thighs · shallots · garlic · dry white wine · butter · thyme</p>
+          <p className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white" style={{ backgroundColor: ORANGE }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+            Send to Recipe App
+          </p>
+        </div>
+      </Phone>
     </div>
   )
 }
@@ -183,7 +209,7 @@ export default function Home() {
           </div>
 
           <div className="mt-12 md:mt-0">
-            <PhonePreview />
+            <PhoneStack />
           </div>
         </div>
       </section>
