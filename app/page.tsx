@@ -56,17 +56,10 @@ const NAV = [
   { label: 'Meet Chef Jen', href: '/meet-chef-jen' },
 ]
 
-function ChatIcon() {
+function ChatIcon({ size = 26 }: { size?: number }) {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5Z" />
-    </svg>
-  )
-}
-function UtensilsIcon() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 3v6a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11" />
     </svg>
   )
 }
@@ -78,10 +71,30 @@ function SendIcon({ color = ORANGE }: { color?: string }) {
   )
 }
 // each step opens its part of How It Works (they look tappable, so they are)
+// December 24: Chat with Chef Jen, Create a Recipe, Your Kitchen Journal (larger icons, a thin line
+// between icon and words). The journal has no section of its own below, so it opens How It Works.
+function ChefHatIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 14.5c-2.5-.3-4.3-2.3-4.3-4.7A4.8 4.8 0 0 1 8.3 5a4.9 4.9 0 0 1 7.4 0 4.8 4.8 0 0 1 5.6 4.8c0 2.4-1.8 4.4-4.3 4.7V20H7z" />
+      <path d="M7 17h10" />
+    </svg>
+  )
+}
+function JournalIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="6" y="2.5" width="14" height="19" rx="2" />
+      <path d="M4 6h3.5M4 10h3.5M4 14h3.5M4 18h3.5" />
+      <path d="M11 7v4a1.5 1.5 0 0 0 3 0V7M12.5 11v6M17 7c-1 .8-1.5 2-1.5 3.5h1.5V17" />
+    </svg>
+  )
+}
+
 const STEPS = [
-  { icon: <ChatIcon />, text: 'Chat with Chef Jen', sub: 'Ask questions, swap ingredients and plan meals.', href: '#talk' },
-  { icon: <UtensilsIcon />, text: 'Create & Tweak Recipes', sub: 'Adapt any dish to your tastes and your table.', href: '#create' },
-  { icon: <SendIcon />, text: 'Send Recipes to Your App', sub: 'Send the finished recipe to the app you already use.', href: '#send' },
+  { icon: <ChatIcon size={34} />, text: 'Chat with Chef Jen', sub: 'Let’s talk about what’s cooking!', href: '#talk' },
+  { icon: <ChefHatIcon />, text: 'Create a Recipe', sub: 'From your imagination to a recipe.', href: '#create' },
+  { icon: <JournalIcon />, text: 'Your Kitchen Journal', sub: 'Your ideas. Your discoveries.', href: '#how-it-works' },
 ]
 
 /** A picture of the app: a phone showing a short conversation and the recipe card it made. */
@@ -135,21 +148,22 @@ export default function Home() {
       <section style={{ background: `linear-gradient(180deg, ${CREAM} 0%, #F5EEE4 100%)` }}>
         <div className="max-w-5xl mx-auto px-5 pt-8 md:pt-14 pb-12 md:pb-16 md:grid md:grid-cols-2 md:gap-12 md:items-center">
           <div className="text-center md:text-left">
-            <h1 className="text-[34px] leading-[1.12] md:text-[48px] font-bold" style={{ fontFamily: SERIF }}>
+            <h1 className="text-[27px] min-[390px]:text-[28px] leading-[1.15] md:text-[36px] font-bold" style={{ fontFamily: SERIF }}>
               Where Great Cooking Begins with a Conversation.
             </h1>
             <p className="mt-5 text-[21px] md:text-[24px] font-bold italic" style={{ color: ORANGE_TEXT }}>
               Built for Your Favorite Recipe App.
             </p>
             <p className="mt-2 text-[17px] md:text-[19px] leading-snug" style={{ color: MUTED }}>
-              No need to replace the recipe app<br className="sm:hidden" /> you already love.
+              Create a recipe with Chef Jen and send it directly to the recipe app you already love. No need to replace&nbsp;it.
             </p>
 
             <ul className="mt-7 mx-auto md:mx-0 max-w-md space-y-5 text-left">
               {STEPS.map((s) => (
                 <li key={s.text}>
-                  <a href={s.href} className="group flex items-start gap-4" style={{ color: INK }}>
-                    <span className="mt-0.5 shrink-0">{s.icon}</span>
+                  <a href={s.href} className="group flex items-center gap-4" style={{ color: INK }}>
+                    <span className="w-10 flex justify-center shrink-0">{s.icon}</span>
+                    <span className="self-stretch w-px my-1 shrink-0" style={{ backgroundColor: '#E4D3BF' }} aria-hidden="true" />
                     <span className="flex-1">
                       <span className="block text-[18px] font-bold group-hover:underline underline-offset-4">{s.text}</span>
                       <span className="block mt-0.5 text-[15px] leading-snug" style={{ color: MUTED }}>{s.sub}</span>
