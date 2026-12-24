@@ -63,16 +63,16 @@ function ChatIcon({ size = 26 }: { size?: number }) {
     </svg>
   )
 }
-function SendIcon({ color = ORANGE }: { color?: string }) {
+function SendIcon({ color = ORANGE, size = 26 }: { color?: string; size?: number }) {
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
     </svg>
   )
 }
 // each step opens its part of How It Works (they look tappable, so they are)
 // December 24: Chat with Chef Jen, Create a Recipe, Your Kitchen Journal (larger icons, a thin line
-// between icon and words). The journal has no section of its own below, so it opens How It Works.
+// between icon and words). Each opens its part of How It Works below.
 function ChefHatIcon() {
   return (
     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -94,7 +94,7 @@ function JournalIcon() {
 const STEPS = [
   { icon: <ChatIcon size={34} />, text: 'Chat with Chef Jen', sub: 'Let’s talk about what’s cooking!', href: '#talk' },
   { icon: <ChefHatIcon />, text: 'Create a Recipe', sub: 'From your imagination to a recipe.', href: '#create' },
-  { icon: <JournalIcon />, text: 'Your Kitchen Journal', sub: 'Your ideas. Your discoveries.', href: '#how-it-works' },
+  { icon: <JournalIcon />, text: 'Your Kitchen Journal', sub: 'Your ideas. Your discoveries.', href: '#journal' },
 ]
 
 /** A picture of the app: a phone showing a short conversation and the recipe card it made. */
@@ -192,43 +192,57 @@ export default function Home() {
       <section id="how-it-works" className="scroll-mt-16 bg-white">
         <div className="max-w-5xl mx-auto px-5 py-12 md:py-16">
           <h2 className="text-center text-[28px] md:text-[34px] font-bold">How Chef Jen&rsquo;s Kitchen Works</h2>
-          <p className="text-center mt-2 text-[17px]" style={{ color: MUTED }}>Talk. Create. Send.</p>
+          <p className="text-center mt-2 text-[17px]" style={{ color: MUTED }}>Chat. Create. Keep it all in your journal.</p>
 
           <ol className="mt-8 grid gap-5 md:grid-cols-3">
-            {/* 1 — Talk */}
+            {/* Chat with Chef Jen */}
             <li id="talk" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
-              <Step n={1} title="Talk" text="Ask Chef Jen anything about cooking, or tell her what you'd like to make." />
+              <Step icon={<ChatIcon size={34} />} title="Chat with Chef Jen" line="Let’s talk about what’s cooking!"
+                text="Ask Chef Jen anything about cooking: techniques, ingredients, swaps, or what to make tonight." />
               <div className="mt-4 space-y-2 text-[15px]">
                 <p className="ml-8 rounded-2xl px-3.5 py-2.5 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>
-                  Can you make a recipe with white wine and chicken?
+                  My white wine pan sauce keeps breaking. What am I doing wrong?
                 </p>
                 <p className="mr-8 rounded-2xl px-3.5 py-2.5" style={{ backgroundColor: GRAY }}>
-                  Let&rsquo;s make chicken in a white wine, shallot and garlic sauce.
+                  Usually the pan&rsquo;s too hot. Take it off the heat and add the butter a little at a time.
+                </p>
+                {/* the conversation leads to a recipe */}
+                <p className="ml-8 rounded-2xl px-3.5 py-2.5 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>
+                  That helps! Can you make me a recipe with chicken?
+                </p>
+                <p className="mr-8 rounded-2xl px-3.5 py-2.5" style={{ backgroundColor: GRAY }}>
+                  Let&rsquo;s make white wine chicken with shallots.
                 </p>
               </div>
             </li>
 
-            {/* 2 — Create */}
+            {/* Create a Recipe */}
             <li id="create" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
-              <Step n={2} title="Create" text="Chef Jen writes the recipe. Change anything — servings, ingredients, how you like it." />
+              <Step icon={<ChefHatIcon />} title="Create a Recipe" line="From your imagination to a recipe."
+                text="Tell Chef Jen what you’d like to make. Change anything, then send it to the recipe app you already use." />
               <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
                 <p className="text-[11px] font-bold tracking-wider" style={{ color: ORANGE_TEXT }}>RECIPE</p>
                 <p className="mt-1 text-[17px] font-bold leading-snug" style={{ fontFamily: SERIF }}>White Wine Chicken with Shallots</p>
                 <p className="mt-1 text-[13px]" style={{ color: MUTED }}>Serves 4 · Prep 10 min · Cook 20 min</p>
-                <p className="mt-3 inline-block rounded-2xl px-3 py-1.5 text-[14px] font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>
-                  Make it for six.
-                </p>
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold text-white" style={{ backgroundColor: ORANGE }}>
+                  <SendIcon color="#FFFFFF" size={15} /> Send to Recipe App
+                </span>
               </div>
             </li>
 
-            {/* 3 — Send */}
-            <li id="send" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
-              <Step n={3} title="Send" text="Send the finished recipe to the recipe app you already use. It keeps your collection." />
-              <div className="mt-4 rounded-2xl border bg-white p-4 flex flex-col items-center gap-3" style={{ borderColor: LINE }}>
-                <span className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-bold text-white" style={{ backgroundColor: ORANGE }}>
-                  <SendIcon color="#FFFFFF" /> Send to Recipe App
-                </span>
-                <p className="text-[14px] text-center" style={{ color: MUTED }}>Your recipe, saved where you keep the rest.</p>
+            {/* Your Kitchen Journal */}
+            <li id="journal" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
+              <Step icon={<JournalIcon />} title="Your Kitchen Journal" line="Your ideas. Your discoveries."
+                text="Every conversation and recipe is saved by month, with your favorite answers marked, so you can pick up where you left off." />
+              <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
+                <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
+                  <span className="rounded-full px-2 py-1 text-white" style={{ backgroundColor: ORANGE }}>Conversations</span>
+                  <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Recipes</span>
+                  <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Favorites</span>
+                </div>
+                <p className="mt-3 text-[11px] font-bold tracking-wider" style={{ color: MUTED }}>DECEMBER</p>
+                <p className="mt-1 text-[15px] font-semibold leading-snug">Fixing a broken pan sauce</p>
+                <p className="mt-1.5 text-[15px] font-semibold leading-snug">Ideas for Christmas Eve fish</p>
               </div>
             </li>
           </ol>
@@ -254,14 +268,18 @@ export default function Home() {
   )
 }
 
-function Step({ n, title, text }: { n: number; title: string; text: string }) {
+function Step({ icon, title, line, text }: { icon: React.ReactNode; title: string; line: string; text: string }) {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <span className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold" style={{ backgroundColor: ORANGE }}>{n}</span>
-        <h3 className="text-[22px] font-bold">{title}</h3>
+        <span className="w-10 flex justify-center shrink-0">{icon}</span>
+        <span className="self-stretch w-px shrink-0" style={{ backgroundColor: '#E4D3BF' }} aria-hidden="true" />
+        <div>
+          <h3 className="text-[20px] font-bold leading-tight">{title}</h3>
+          <p className="text-[14px] leading-snug" style={{ color: MUTED }}>{line}</p>
+        </div>
       </div>
-      <p className="mt-2 text-[16px] leading-snug">{text}</p>
+      <p className="mt-3 text-[16px] leading-snug">{text}</p>
     </div>
   )
 }
