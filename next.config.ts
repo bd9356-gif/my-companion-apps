@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
         destination: 'https://mycompanionapps.com/myrecipe',
         permanent: false,
       },
+      // Show Me How was replaced by the Chef Jen's Kitchen product page (December 24, 2026).
+      { source: '/show-me-how', destination: '/chef-jens-kitchen', permanent: true },
     ]
   },
 };
