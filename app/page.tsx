@@ -126,7 +126,7 @@ function PhoneStack() {
       <Phone title="Your Kitchen Journal" className="right-0 top-8 rotate-6 opacity-95">
         <div className="flex flex-wrap gap-1 text-[10px] font-semibold">
           <span className="rounded-full px-2 py-0.5 text-white" style={{ backgroundColor: ORANGE }}>Conversations</span>
-          <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: GRAY }}>Recipes</span>
+          <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: GRAY }}>Creations</span>
           <span className="rounded-full px-2 py-0.5" style={{ backgroundColor: GRAY }}>Favorites</span>
         </div>
         <p className="pt-1 text-[10px] font-bold tracking-wider" style={{ color: MUTED }}>DECEMBER</p>
@@ -263,7 +263,7 @@ export default function Home() {
               <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
                 <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
                   <span className="rounded-full px-2 py-1 text-white" style={{ backgroundColor: ORANGE }}>Conversations</span>
-                  <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Recipes</span>
+                  <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Creations</span>
                   <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Favorites</span>
                 </div>
                 <p className="mt-3 text-[11px] font-bold tracking-wider" style={{ color: MUTED }}>DECEMBER</p>
