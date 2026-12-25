@@ -259,7 +259,7 @@ export default function Home() {
             {/* Your Kitchen Journal */}
             <li id="journal" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
               <Step icon={<JournalIcon />} title="Your Kitchen Journal" line="Your ideas. Your discoveries."
-                text="Every conversation and recipe is saved by month, with your favorite answers marked, so you can pick up where you left off." />
+                text="Your conversations and creation history are organized by month. Mark your favorite answers and pick up where you left off." />
               <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
                 <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
                   <span className="rounded-full px-2 py-1 text-white" style={{ backgroundColor: ORANGE }}>Conversations</span>
