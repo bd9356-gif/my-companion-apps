@@ -98,7 +98,7 @@ export default async function RecipesPage() {
           height={371}
           style={{ display: 'block', width: 'min(300px, 54vw)', height: 'auto', margin: '0 auto 10px' }}
         />
-        <h1 style={{ fontSize: 'clamp(26px, 6.5vw, 46px)', fontWeight: 700, color: '#2C1810', margin: '0 0 8px', lineHeight: 1.2 }}>Chef Jen&rsquo;s Recipe Collection</h1>
+        <h1 style={{ fontSize: 'clamp(26px, 6.5vw, 46px)', fontWeight: 700, color: '#2C1810', margin: '0 0 8px', lineHeight: 1.2 }}>Chef Jen&rsquo;s Creations</h1>
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', maxWidth: 520, margin: '0 auto', lineHeight: 1.5 }}>Every recipe here was created by Chef Jen. Imagine what she could create for you.</p>
         <ComingSoonBanner />
       </div>

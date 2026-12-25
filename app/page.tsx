@@ -51,7 +51,7 @@ const SERIF = '"New York", "Iowan Old Style", Georgia, "Times New Roman", serif'
 
 const NAV = [
   { label: 'The App', href: '#how-it-works' },
-  { label: 'Recipes', href: '/recipes' },
+  { label: 'Creations', href: '/recipes' },
   { label: 'Questions', href: '/tips' },
   { label: 'Meet Chef Jen', href: '/meet-chef-jen' },
 ]
@@ -114,7 +114,7 @@ function Phone({ title, children, className = '', style }: { title: string; chil
 /** The picture of the app (Dec 24): three phones — Chat (left), Create a Recipe (front), Your Kitchen Journal (right). */
 function PhoneStack() {
   return (
-    <div className="mx-auto w-[460px] h-[430px] relative origin-top scale-[0.76] -mb-[103px] min-[414px]:scale-[0.85] min-[414px]:-mb-[65px] sm:scale-100 sm:mb-0 left-1/2 -translate-x-1/2"
+    <div className="mx-auto w-[460px] h-[430px] relative origin-top scale-[0.68] -mb-[138px] min-[360px]:scale-[0.76] min-[360px]:-mb-[103px] min-[414px]:scale-[0.85] min-[414px]:-mb-[65px] sm:scale-100 sm:mb-0 left-1/2 -translate-x-1/2"
       role="img" aria-label="Chef Jen’s Kitchen on iPhone: a conversation, the recipe it made, and your Kitchen Journal">
       {/* left: Chat with Chef Jen */}
       <Phone title="Chat with Chef Jen" className="left-0 top-8 -rotate-6 opacity-95">
@@ -208,7 +208,7 @@ export default function Home() {
             </a>
           </div>
 
-          <div className="mt-12 md:mt-0">
+          <div className="mt-12 md:mt-0 overflow-x-clip">
             <PhoneStack />
           </div>
         </div>
