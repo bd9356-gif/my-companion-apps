@@ -114,7 +114,7 @@ function Phone({ title, children, className = '', style }: { title: string; chil
 /** The picture of the app (Dec 24): three phones — Chat (left), Create a Recipe (front), Your Kitchen Journal (right). */
 function PhoneStack() {
   return (
-    <div className="mx-auto w-[460px] h-[430px] relative origin-top scale-[0.68] -mb-[138px] min-[360px]:scale-[0.76] min-[360px]:-mb-[103px] min-[414px]:scale-[0.85] min-[414px]:-mb-[65px] sm:scale-100 sm:mb-0 left-1/2 -translate-x-1/2"
+    <div className="w-[460px] h-[430px] relative origin-top scale-[0.62] -mb-[163px] min-[360px]:scale-[0.76] min-[360px]:-mb-[103px] min-[414px]:scale-[0.85] min-[414px]:-mb-[65px] sm:scale-100 sm:mb-0 md:scale-[0.72] md:-mb-[120px] lg:scale-100 lg:mb-0 left-1/2 -translate-x-1/2"
       role="img" aria-label="Chef Jen’s Kitchen on iPhone: a conversation, the recipe it made, and your Kitchen Journal">
       {/* left: Chat with Chef Jen */}
       <Phone title="Chat with Chef Jen" className="left-0 top-8 -rotate-6 opacity-95">
@@ -171,7 +171,7 @@ export default function Home() {
       </header>
 
       {/* ── Opening ──────────────────────────────────────────── */}
-      <section style={{ background: `linear-gradient(180deg, ${CREAM} 0%, #F5EEE4 100%)` }}>
+      <section className="overflow-x-clip" style={{ background: `linear-gradient(180deg, ${CREAM} 0%, #F5EEE4 100%)` }}>
         <div className="max-w-5xl mx-auto px-5 pt-8 md:pt-14 pb-12 md:pb-16 md:grid md:grid-cols-2 md:gap-12 md:items-center">
           <div className="@container text-center md:text-left">
             {/* Always two lines: the size follows the column's width (smaller on narrow windows and phones) */}
@@ -208,7 +208,7 @@ export default function Home() {
             </a>
           </div>
 
-          <div className="mt-12 md:mt-0 overflow-x-clip">
+          <div className="mt-12 md:mt-0">
             <PhoneStack />
           </div>
         </div>
