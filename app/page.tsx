@@ -93,8 +93,8 @@ function JournalIcon() {
 
 const STEPS = [
   { icon: <ChatIcon size={34} />, text: 'Chat with Chef Jen', sub: 'Let’s talk about what’s cooking!', href: '#talk' },
-  { icon: <ChefHatIcon />, text: 'Create a Recipe', sub: 'From your imagination to a recipe.', href: '#create' },
-  { icon: <JournalIcon />, text: 'Your Kitchen Journal', sub: 'Your ideas. Your discoveries.', href: '#journal' },
+  { icon: <ChefHatIcon />, text: 'Create a Recipe', sub: 'From imagination to a recipe.', href: '#create' },
+  { icon: <JournalIcon />, text: 'Your Kitchen Journal', sub: 'Every Question. Every Creation.', href: '#journal' },
 ]
 
 /** A picture of the app: a phone showing a short conversation and the recipe card it made. */
@@ -244,7 +244,7 @@ export default function Home() {
 
             {/* Create a Recipe */}
             <li id="create" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
-              <Step icon={<ChefHatIcon />} title="Create a Recipe" line="From your imagination to a recipe."
+              <Step icon={<ChefHatIcon />} title="Create a Recipe" line="From imagination to a recipe."
                 text="Tell Chef Jen what you’d like to make. Change anything, then send it to the recipe app you already use." />
               <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
                 <p className="text-[11px] font-bold tracking-wider" style={{ color: ORANGE_TEXT }}>RECIPE</p>
@@ -258,7 +258,7 @@ export default function Home() {
 
             {/* Your Kitchen Journal */}
             <li id="journal" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
-              <Step icon={<JournalIcon />} title="Your Kitchen Journal" line="Your ideas. Your discoveries."
+              <Step icon={<JournalIcon />} title="Your Kitchen Journal" line="Every Question. Every Creation."
                 text="Your conversations and creation history are organized by month. Mark your favorite answers and pick up where you left off." />
               <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
                 <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
