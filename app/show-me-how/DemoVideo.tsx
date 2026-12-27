@@ -55,6 +55,27 @@ export default function DemoVideo({ src, poster, width, height, name, inline = f
     window.addEventListener(PLAY_EVENT, onOther)
     return () => window.removeEventListener(PLAY_EVENT, onOther)
   }, [])
+  // resetOnEnd: closing the full-screen player (Done / swipe down) also goes back to the opening
+  // picture and the green play button, wherever the video was
+  useEffect(() => {
+    if (!resetOnEnd) return
+    const v = ref.current as IOSVideo | null
+    if (!v) return
+    const reset = () => {
+      v.pause()
+      delete v.dataset.leaving
+      setStarted(false)
+      v.load()
+    }
+    const onIOSClose = () => reset()
+    const onFullscreenChange = () => { if (!document.fullscreenElement && v.dataset.wasFull) { delete v.dataset.wasFull; reset() } else if (document.fullscreenElement === v) v.dataset.wasFull = '1' }
+    v.addEventListener('webkitendfullscreen', onIOSClose)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => {
+      v.removeEventListener('webkitendfullscreen', onIOSClose)
+      document.removeEventListener('fullscreenchange', onFullscreenChange)
+    }
+  }, [resetOnEnd])
 
   // Our own big play button: the tap itself opens full screen, which Facebook's browser allows.
   const start = () => {
