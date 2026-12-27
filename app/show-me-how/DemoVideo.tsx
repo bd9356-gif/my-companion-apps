@@ -33,11 +33,28 @@ function enterFullScreen(v: IOSVideo) {
   } catch {}
 }
 
-export default function DemoVideo({ src, poster, width, height, name, inline = false }: { src: string; poster: string; width: number; height: number; name: string; inline?: boolean }) {
+// December 27 (home page How It Works): optional extras, all off by default so the existing pages
+// behave exactly as before —
+//   pageView={false}  don't send demo_page_view (a page with several videos sends none per video)
+//   resetOnEnd        when the video ends, show its opening picture and play button again
+//   clip              a CSS clip-path for the video (e.g. to trim the black corners around a phone)
+// Whatever the page, starting one video pauses any other Chef Jen video that is playing.
+const PLAY_EVENT = 'chefjen-demo-video-play'
+
+export default function DemoVideo({ src, poster, width, height, name, inline = false, pageView = true, resetOnEnd = false, clip }: { src: string; poster: string; width: number; height: number; name: string; inline?: boolean; pageView?: boolean; resetOnEnd?: boolean; clip?: string }) {
   const sent = useRef({ play: false, end: false })
   const ref = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
-  useEffect(() => { trackEvent('demo_page_view', { page_path: window.location.pathname }) }, [])
+  useEffect(() => { if (pageView) trackEvent('demo_page_view', { page_path: window.location.pathname }) }, [pageView])
+  // one video at a time: another video starting pauses this one
+  useEffect(() => {
+    const onOther = (e: Event) => {
+      const v = ref.current
+      if (v && (e as CustomEvent).detail !== v && !v.paused) v.pause()
+    }
+    window.addEventListener(PLAY_EVENT, onOther)
+    return () => window.removeEventListener(PLAY_EVENT, onOther)
+  }, [])
 
   // Our own big play button: the tap itself opens full screen, which Facebook's browser allows.
   const start = () => {
@@ -60,6 +77,7 @@ export default function DemoVideo({ src, poster, width, height, name, inline = f
       playsInline={inline}
       preload="metadata"
       onPlay={(e) => {
+        window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: e.currentTarget }))
         // Started from the player's own controls (e.g. after the first play): go full screen too.
         const v = e.currentTarget as IOSVideo
         if (!inline && v.webkitDisplayingFullscreen === false) enterFullScreen(v)
@@ -68,6 +86,11 @@ export default function DemoVideo({ src, poster, width, height, name, inline = f
       onEnded={(e) => {
         if (!sent.current.end) { sent.current.end = true; trackEvent('demo_video_complete', { video: name, transport_type: 'beacon' }) }
         if (!inline) backToPage(e.currentTarget)
+        if (resetOnEnd) {
+          // back to the opening picture and the play button (load() shows the poster again)
+          const v = e.currentTarget
+          setTimeout(() => { delete v.dataset.leaving; setStarted(false); v.load() }, 700)
+        }
       }}
       onTimeUpdate={(e) => {
         if (inline) return
@@ -80,7 +103,8 @@ export default function DemoVideo({ src, poster, width, height, name, inline = f
       onSeeking={(e) => { if (e.currentTarget.currentTime < e.currentTarget.duration - 1) delete e.currentTarget.dataset.leaving }}
       // inline: the box is exactly the video's shape, so 'cover' never crops the video; it only
       // lets an opening image of a slightly different shape fill the box (edges trimmed).
-      style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, objectFit: inline ? 'cover' : undefined, borderRadius: 16, backgroundColor: '#F5F0EA', boxShadow: '0 4px 24px rgba(44,24,16,0.12)' }}
+      style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, objectFit: inline ? 'cover' : undefined, borderRadius: 16,
+        ...(clip ? { clipPath: clip, backgroundColor: 'transparent' } : { backgroundColor: '#F5F0EA', boxShadow: '0 4px 24px rgba(44,24,16,0.12)' }) }}
     />
     {!started && (
       <button

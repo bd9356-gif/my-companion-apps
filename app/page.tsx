@@ -6,6 +6,7 @@
 // are unchanged; this file is only the home page.
 
 import type { Metadata } from 'next'
+import DemoVideo from './show-me-how/DemoVideo'
 
 // The link preview (iMessage, Facebook, X, Slack…) uses the homepage's own Chef Jen's Kitchen image,
 // not the site-wide MyCompanionApps default in layout.tsx. Recipe and tip pages keep their own previews.
@@ -60,13 +61,6 @@ function ChatIcon({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={ORANGE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5Z" />
-    </svg>
-  )
-}
-function SendIcon({ color = ORANGE, size = 26 }: { color?: string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
     </svg>
   )
 }
@@ -222,53 +216,35 @@ export default function Home() {
 
           <ol className="mt-8 grid gap-5 md:grid-cols-3">
             {/* Chat with Chef Jen */}
-            <li id="talk" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
+            <li id="talk" className="scroll-mt-20 rounded-3xl border p-5 flex flex-col" style={{ borderColor: LINE, backgroundColor: CREAM }}>
               <Step icon={<ChatIcon size={34} />} title="Chat with Chef Jen" line="Let’s talk about what’s cooking!"
                 text="Ask Chef Jen anything about cooking: techniques, ingredients, swaps, or what to make tonight." />
-              <div className="mt-4 space-y-2 text-[15px]">
-                <p className="ml-8 rounded-2xl px-3.5 py-2.5 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>
-                  My white wine pan sauce keeps breaking. What am I doing wrong?
-                </p>
-                <p className="mr-8 rounded-2xl px-3.5 py-2.5" style={{ backgroundColor: GRAY }}>
-                  Usually the pan&rsquo;s too hot. Take it off the heat and add the butter a little at a time.
-                </p>
-                {/* the conversation leads to a recipe */}
-                <p className="ml-8 rounded-2xl px-3.5 py-2.5 font-medium" style={{ backgroundColor: PEACH, color: PEACH_TEXT }}>
-                  That helps! Can you make me a recipe with chicken?
-                </p>
-                <p className="mr-8 rounded-2xl px-3.5 py-2.5" style={{ backgroundColor: GRAY }}>
-                  Let&rsquo;s make white wine chicken with shallots.
-                </p>
+              {/* the demonstration video (Dec 27), lined up with the other two at the bottom of the card */}
+              <div className="mt-auto pt-5 mx-auto w-full max-w-[300px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.18))' }}>
+                <DemoVideo src="/videos/02-kitchen-chat.mp4" poster="/videos/02-kitchen-chat-poster.jpg" width={720} height={1450}
+                  name="kitchen_chat" pageView={false} resetOnEnd clip={PHONE_CLIP} />
               </div>
             </li>
 
             {/* Create a Recipe */}
-            <li id="create" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
+            <li id="create" className="scroll-mt-20 rounded-3xl border p-5 flex flex-col" style={{ borderColor: LINE, backgroundColor: CREAM }}>
               <Step icon={<ChefHatIcon />} title="Create a Recipe" line="From imagination to a recipe."
                 text="Tell Chef Jen what you’d like to make. Change anything, then send it to the recipe app you already use." />
-              <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
-                <p className="text-[11px] font-bold tracking-wider" style={{ color: ORANGE_TEXT }}>RECIPE</p>
-                <p className="mt-1 text-[17px] font-bold leading-snug" style={{ fontFamily: SERIF }}>White Wine Chicken with Shallots</p>
-                <p className="mt-1 text-[13px]" style={{ color: MUTED }}>Serves 4 · Prep 10 min · Cook 20 min</p>
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold text-white" style={{ backgroundColor: ORANGE }}>
-                  <SendIcon color="#FFFFFF" size={15} /> Send to Recipe App
-                </span>
+              {/* the demonstration video (Dec 27), lined up with the other two at the bottom of the card */}
+              <div className="mt-auto pt-5 mx-auto w-full max-w-[300px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.18))' }}>
+                <DemoVideo src="/videos/02-kitchen-create.mp4" poster="/videos/02-kitchen-create-poster.jpg" width={720} height={1450}
+                  name="kitchen_create" pageView={false} resetOnEnd clip={PHONE_CLIP} />
               </div>
             </li>
 
             {/* Your Kitchen Journal */}
-            <li id="journal" className="scroll-mt-20 rounded-3xl border p-5" style={{ borderColor: LINE, backgroundColor: CREAM }}>
+            <li id="journal" className="scroll-mt-20 rounded-3xl border p-5 flex flex-col" style={{ borderColor: LINE, backgroundColor: CREAM }}>
               <Step icon={<JournalIcon />} title="Your Kitchen Journal" line="Every Question. Every Creation."
                 text="Your conversations and creation history are organized by month. Mark your favorite answers and pick up where you left off." />
-              <div className="mt-4 rounded-2xl border bg-white p-4" style={{ borderColor: LINE }}>
-                <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
-                  <span className="rounded-full px-2 py-1 text-white" style={{ backgroundColor: ORANGE }}>Conversations</span>
-                  <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Creations</span>
-                  <span className="rounded-full px-2 py-1" style={{ backgroundColor: GRAY }}>Favorites</span>
-                </div>
-                <p className="mt-3 text-[11px] font-bold tracking-wider" style={{ color: MUTED }}>DECEMBER</p>
-                <p className="mt-1 text-[15px] font-semibold leading-snug">Fixing a broken pan sauce</p>
-                <p className="mt-1.5 text-[15px] font-semibold leading-snug">Ideas for Christmas Eve fish</p>
+              {/* the demonstration video (Dec 27), lined up with the other two at the bottom of the card */}
+              <div className="mt-auto pt-5 mx-auto w-full max-w-[300px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.18))' }}>
+                <DemoVideo src="/videos/02-kitchen-journal.mp4" poster="/videos/02-kitchen-journal-poster.jpg" width={720} height={1450}
+                  name="kitchen_journal" pageView={false} resetOnEnd clip={PHONE_CLIP} />
               </div>
             </li>
           </ol>
@@ -293,6 +269,10 @@ export default function Home() {
     </div>
   )
 }
+
+// The demonstration videos have a black background around the phone: trim just those black corners
+// (the phone and its screen are never cut). Measured on the 720 × 1450 videos.
+const PHONE_CLIP = 'inset(1% 2.3% round 15% / 7.5%)'
 
 function Step({ icon, title, line, text }: { icon: React.ReactNode; title: string; line: string; text: string }) {
   return (
