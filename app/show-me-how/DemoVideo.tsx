@@ -128,6 +128,14 @@ export default function DemoVideo({ src, poster, width, height, name, inline = f
       style={{ display: 'block', width: '100%', height: 'auto', aspectRatio: `${width} / ${height}`, objectFit: inline ? 'cover' : undefined, borderRadius: 16,
         ...(clip ? { clipPath: clip, backgroundColor: 'transparent' } : { backgroundColor: '#F5F0EA', boxShadow: '0 4px 24px rgba(44,24,16,0.12)' }) }}
     />
+    {/* resetOnEnd: after playing, phones don't always show the video's opening picture again, so the
+        picture is laid over the video whenever it isn't playing (same shape and corners) */}
+    {resetOnEnd && !started && (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={poster} alt="" aria-hidden="true" width={width} height={height}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 16, pointerEvents: 'none',
+          ...(clip ? { clipPath: clip } : {}) }} />
+    )}
     {!started && (
       <button
         type="button"
