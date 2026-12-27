@@ -243,7 +243,7 @@ export default function Home() {
                 text="Your conversations and creation history are organized by month. Mark your favorite answers and pick up where you left off." />
               {/* the demonstration video (Dec 27), lined up with the other two at the bottom of the card */}
               <div className="mt-auto pt-5 mx-auto w-full max-w-[300px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.18))' }}>
-                <DemoVideo src="/videos/02-kitchen-journal.mp4" poster="/videos/02-kitchen-journal-poster.jpg" width={720} height={1450}
+                <DemoVideo src="/videos/04-kitchen-journal.mp4" poster="/videos/04-kitchen-journal-poster.jpg" width={720} height={1450}
                   name="kitchen_journal" pageView={false} resetOnEnd clip={PHONE_CLIP} />
               </div>
             </li>
