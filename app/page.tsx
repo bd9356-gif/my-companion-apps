@@ -195,15 +195,39 @@ export default function Home() {
             </ul>
 
             <p className="mt-8 text-[15px] font-semibold" style={{ color: MUTED }}>Coming soon to iPhone &amp; the web</p>
-            <a href="#how-it-works" className="mt-3 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[17px] font-bold text-white shadow-md transition-transform hover:scale-[1.02]"
+            <a href="#discover" className="mt-3 inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 min-[375px]:px-7 py-3.5 text-[15.5px] min-[375px]:text-[17px] font-bold text-white shadow-md transition-transform hover:scale-[1.02]"
               style={{ backgroundColor: ORANGE }}>
-              See How It Works
+              Discover Chef Jen&rsquo;s Kitchen
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
             </a>
           </div>
 
           <div className="mt-12 md:mt-0">
             <PhoneStack />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Discover Chef Jen's Kitchen: the introduction video (Dec 27) ─── */}
+      <section id="discover" className="scroll-mt-16" style={{ backgroundColor: '#F4F1EB' }}>
+        <div className="max-w-5xl mx-auto px-5 py-12 md:py-16 md:grid md:grid-cols-2 md:gap-12 md:items-center">
+          <div className="text-center md:text-left">
+            <h2 className="text-[28px] md:text-[34px] font-bold leading-tight">Discover Chef Jen&rsquo;s Kitchen</h2>
+            <p className="mt-3 text-[18px] md:text-[20px] leading-snug" style={{ color: MUTED }}>
+              What if you could stop searching and start&nbsp;talking?
+            </p>
+            <a href="#how-it-works" className="hidden md:inline-flex mt-7 items-center gap-2 rounded-full px-6 py-3 text-[16px] font-bold text-white shadow-md" style={{ backgroundColor: ORANGE }}>
+              See How It Works ↓
+            </a>
+          </div>
+          <div className="mt-8 md:mt-0 mx-auto w-full max-w-[300px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.16))' }}>
+            <DemoVideo src="/videos/01-kitchen.mp4" poster="/videos/01-kitchen-poster.jpg" width={720} height={1280}
+              name="kitchen_intro" pageView={false} resetOnEnd clip={INTRO_CLIP} playTop="66%" />
+          </div>
+          <div className="mt-8 text-center md:hidden">
+            <a href="#how-it-works" className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[16px] font-bold text-white shadow-md" style={{ backgroundColor: ORANGE }}>
+              See How It Works ↓
+            </a>
           </div>
         </div>
       </section>
@@ -272,6 +296,8 @@ export default function Home() {
 
 // The demonstration videos have a black background around the phone: trim just those black corners
 // (the phone and its screen are never cut). Measured on the 720 × 1450 videos.
+// The introduction video: keep everything inside its orange border (the plain margin around it is trimmed).
+const INTRO_CLIP = 'inset(2.4% 8.8% round 7% / 4%)'
 const PHONE_CLIP = 'inset(1% 2.3% round 15% / 7.5%)'
 
 function Step({ icon, title, line, text }: { icon: React.ReactNode; title: string; line: string; text: string }) {

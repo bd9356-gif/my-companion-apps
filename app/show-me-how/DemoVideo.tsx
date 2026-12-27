@@ -38,10 +38,11 @@ function enterFullScreen(v: IOSVideo) {
 //   pageView={false}  don't send demo_page_view (a page with several videos sends none per video)
 //   resetOnEnd        when the video ends, show its opening picture and play button again
 //   clip              a CSS clip-path for the video (e.g. to trim the black corners around a phone)
+//   playTop           where the green play button sits, from the top (e.g. '66%'); centered if not given
 // Whatever the page, starting one video pauses any other Chef Jen video that is playing.
 const PLAY_EVENT = 'chefjen-demo-video-play'
 
-export default function DemoVideo({ src, poster, width, height, name, inline = false, pageView = true, resetOnEnd = false, clip }: { src: string; poster: string; width: number; height: number; name: string; inline?: boolean; pageView?: boolean; resetOnEnd?: boolean; clip?: string }) {
+export default function DemoVideo({ src, poster, width, height, name, inline = false, pageView = true, resetOnEnd = false, clip, playTop }: { src: string; poster: string; width: number; height: number; name: string; inline?: boolean; pageView?: boolean; resetOnEnd?: boolean; clip?: string; playTop?: string }) {
   const sent = useRef({ play: false, end: false })
   const ref = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
@@ -134,7 +135,7 @@ export default function DemoVideo({ src, poster, width, height, name, inline = f
         aria-label={inline ? 'Play the video' : 'Play the video full screen'}
         style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', cursor: 'pointer', borderRadius: 16 }}
       >
-        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, boxSizing: 'border-box', borderRadius: 999, backgroundColor: '#4CAF50', border: '2px solid rgba(255,255,255,0.9)', boxShadow: '0 4px 14px rgba(0,0,0,0.35)' }}>
+        <span style={{ ...(playTop ? { position: 'absolute', top: playTop, left: '50%', transform: 'translate(-50%, -50%)' } : {}), display: 'flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, boxSizing: 'border-box', borderRadius: 999, backgroundColor: '#4CAF50', border: '2px solid rgba(255,255,255,0.9)', boxShadow: '0 4px 14px rgba(0,0,0,0.35)' }}>
           <svg width="26" height="26" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#FFFFFF" /></svg>
         </span>
       </button>
