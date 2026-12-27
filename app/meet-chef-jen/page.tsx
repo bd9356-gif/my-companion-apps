@@ -24,9 +24,12 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: 'Meet Chef Jen — Your AI Cooking Companion', description: DESCRIPTION, images: [OG_IMAGE.url] },
 }
 
-// 002-meet-chef.mp4 (unchanged; the opening image is the "Hi, I'm Chef Jen!" frame).
+// Dec 27, 2026: the new introduction, 01-jen-intro.mp4 (25 s); its opening frame — the Chef Jen
+// logo in the kitchen — is the picture before play. The play button sits low, over the counter,
+// clear of the logo and of Chef Jen's face and words. The GA4 video name stays meet_chef_jen so
+// reports continue. (The previous video, meet-chef-jen.mp4, is kept but no longer used.)
 // GA4: demo_page_view, demo_video_play and demo_video_complete with video = meet_chef_jen.
-const VIDEO = { src: '/videos/meet-chef-jen.mp4', poster: '/videos/meet-chef-jen-poster.jpg', width: 720, height: 1278, name: 'meet_chef_jen' }
+const VIDEO = { src: '/videos/01-jen-intro.mp4', poster: '/videos/01-jen-intro-poster.jpg', width: 720, height: 1278, name: 'meet_chef_jen' }
 
 const serif = 'Georgia, serif'
 const sans = 'system-ui, -apple-system, sans-serif'
@@ -67,7 +70,7 @@ export default function MeetChefJenPage() {
         <section style={{ padding: '16px 0 0', textAlign: 'center' }}>
           {/* Large but sized to the screen height; never cropped (the box is the video's own shape). */}
           <div style={{ width: `min(100%, 320px, max(230px, calc((100svh - 300px) * ${(VIDEO.width / VIDEO.height).toFixed(4)})))`, margin: '0 auto' }}>
-            <DemoVideo {...VIDEO} />
+            <DemoVideo {...VIDEO} playTop="77%" resetOnEnd />
           </div>
           {/* The two next-step choices, set apart from the video */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 26 }}>
