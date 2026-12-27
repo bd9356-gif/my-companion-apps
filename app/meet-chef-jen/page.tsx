@@ -31,11 +31,11 @@ const VIDEO = { src: '/videos/meet-chef-jen.mp4', poster: '/videos/meet-chef-jen
 const serif = 'Georgia, serif'
 const sans = 'system-ui, -apple-system, sans-serif'
 
-// "Show Me How →" opens Chef Jen's recipe-creation demonstration (null hides the button).
-const SHOW_ME_HOW_URL: string | null = '/show-me-how'
-
+// Dec 27: the visitor's next step is Discover Chef Jen's Kitchen (the home page's introduction
+// video), then Explore Creations. Show Me How (/show-me-how) is no longer linked from here; the
+// page itself is kept so earlier links still work.
 const choiceButton: React.CSSProperties = {
-  flex: '1 1 150px', maxWidth: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: sans, fontSize: 15, fontWeight: 700,
+  flex: '1 1 240px', maxWidth: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: sans, fontSize: 15, fontWeight: 700,
   color: '#C8401A', backgroundColor: '#FFFFFF', textDecoration: 'none', border: '2px solid #C8401A', borderRadius: 12, padding: '12px 10px',
 }
 
@@ -57,7 +57,7 @@ export default function MeetChefJenPage() {
             Meet Chef Jen
           </h1>
           <p style={{ fontFamily: sans, fontSize: 'clamp(16px, 4.2vw, 19px)', color: '#5C4A3A', maxWidth: 460, margin: '6px auto 0', lineHeight: 1.45 }}>
-            Your personal cooking companion. Someone you can talk to about anything&nbsp;cooking.
+            Your AI cooking companion.<br />Someone you can talk to about anything&nbsp;cooking.
           </p>
         </div>
 
@@ -71,26 +71,17 @@ export default function MeetChefJenPage() {
           </div>
           {/* The two next-step choices, set apart from the video */}
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 26 }}>
-            {SHOW_ME_HOW_URL && (
-              <TrackedLink href={SHOW_ME_HOW_URL} event="show_me_how_click" params={{ source_type: 'meet_chef_jen' }} style={choiceButton}>
-                Show Me How →
-              </TrackedLink>
-            )}
+            {/* GA4: kitchen_discover_click (new) and recipe_collection_click (as before) */}
+            <TrackedLink href="/#discover" event="kitchen_discover_click" params={{ source_type: 'meet_chef_jen', cta_location: 'below_video' }}
+              style={{ ...choiceButton, color: '#FFFFFF', backgroundColor: '#C8401A' }}>
+              Discover Chef Jen&rsquo;s Kitchen →
+            </TrackedLink>
             <TrackedLink href="/recipes" event="recipe_collection_click" params={{ source_type: 'meet_chef_jen' }} style={choiceButton}>
-              Show Me More Recipes →
+              Explore Creations →
             </TrackedLink>
           </div>
 
-          {/* Invitation to Chef Jen's Kitchen (December 2026: the home page; coming soon) */}
-          <TrackedLink
-            href="/#how-it-works"
-            event="kitchen_homepage_click"
-            params={{ source_type: 'meet_chef_jen', cta_location: 'below_choices' }}
-            style={{ display: 'inline-block', marginTop: 18, padding: '8px 10px', fontFamily: sans, fontSize: 16, fontWeight: 700, color: '#2C1810', textDecoration: 'underline', textUnderlineOffset: 4 }}
-          >
-            See How Chef Jen&rsquo;s Kitchen Works →
-          </TrackedLink>
-          <p style={{ fontFamily: sans, fontSize: 14, color: '#78716C', margin: '4px 0 0' }}>
+          <p style={{ fontFamily: sans, fontSize: 14, color: '#78716C', margin: '18px 0 0' }}>
             Chef Jen&rsquo;s Kitchen is coming soon to iPhone and the web.
           </p>
         </section>

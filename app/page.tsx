@@ -7,6 +7,7 @@
 
 import type { Metadata } from 'next'
 import DemoVideo from './show-me-how/DemoVideo'
+import TrackedLink from './recipes/TrackedLink'
 
 // The link preview (iMessage, Facebook, X, Slack…) uses the homepage's own Chef Jen's Kitchen image,
 // not the site-wide MyCompanionApps default in layout.tsx. Recipe and tip pages keep their own previews.
@@ -195,11 +196,11 @@ export default function Home() {
             </ul>
 
             <p className="mt-8 text-[15px] font-semibold" style={{ color: MUTED }}>Coming soon to iPhone &amp; the web</p>
-            <a href="#discover" className="mt-3 inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 min-[375px]:px-7 py-3.5 text-[15.5px] min-[375px]:text-[17px] font-bold text-white shadow-md transition-transform hover:scale-[1.02]"
+            <TrackedLink href="#discover" event="home_cta_click" params={{ cta: 'discover', cta_location: 'opening' }} className="mt-3 inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 min-[375px]:px-7 py-3.5 text-[15.5px] min-[375px]:text-[17px] font-bold text-white shadow-md transition-transform hover:scale-[1.02]"
               style={{ backgroundColor: ORANGE }}>
               Discover Chef Jen&rsquo;s Kitchen
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
-            </a>
+            </TrackedLink>
           </div>
 
           <div className="mt-12 md:mt-0">
@@ -216,18 +217,18 @@ export default function Home() {
             <p className="mt-3 text-[18px] md:text-[20px] leading-snug" style={{ color: MUTED }}>
               What if you could stop searching and start&nbsp;talking?
             </p>
-            <a href="#how-it-works" className="hidden md:inline-flex mt-7 items-center gap-2 rounded-full px-6 py-3 text-[16px] font-bold text-white shadow-md" style={{ backgroundColor: ORANGE }}>
+            <TrackedLink href="#how-it-works" event="home_cta_click" params={{ cta: 'see_how_it_works', cta_location: 'discover' }} className="hidden md:inline-flex mt-7 items-center gap-2 rounded-full px-6 py-3 text-[16px] font-bold text-white shadow-md" style={{ backgroundColor: ORANGE }}>
               See How It Works ↓
-            </a>
+            </TrackedLink>
           </div>
-          <div className="mt-8 md:mt-0 mx-auto w-full max-w-[300px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.16))' }}>
+          <div className="mt-8 md:mt-0 mx-auto w-full max-w-[300px] md:max-w-[340px] lg:max-w-[360px]" style={{ filter: 'drop-shadow(0 6px 14px rgba(37,42,58,0.16))' }}>
             <DemoVideo src="/videos/01-kitchen.mp4" poster="/videos/01-kitchen-poster.jpg" width={720} height={1280}
               name="kitchen_intro" pageView={false} resetOnEnd clip={INTRO_CLIP} playTop="66%" />
           </div>
           <div className="mt-8 text-center md:hidden">
-            <a href="#how-it-works" className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[16px] font-bold text-white shadow-md" style={{ backgroundColor: ORANGE }}>
+            <TrackedLink href="#how-it-works" event="home_cta_click" params={{ cta: 'see_how_it_works', cta_location: 'discover' }} className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[16px] font-bold text-white shadow-md" style={{ backgroundColor: ORANGE }}>
               See How It Works ↓
-            </a>
+            </TrackedLink>
           </div>
         </div>
       </section>
