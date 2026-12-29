@@ -45,7 +45,35 @@ export default async function Page({ params }: Props) {
   if (!recipe) redirect(await unpublishedRecipeDestination(slug))
 
   const category = COLLECTIONS.find((c) => c.key === recipe.collection)?.title || 'Chef Jen Recipes'
-  return <RecipePage recipe={{
+
+  // Standard recipe data (schema.org Recipe, December 29, 2026). Recipe apps that import this page
+  // (and Google, Pinterest) read it first: the plain food photo, ingredients, steps, servings and
+  // times. Without it they fell back to the Facebook preview card (og:image) as the picture. The
+  // Facebook preview itself is unchanged. Nothing on the page looks different.
+  const iso = (m?: number | null) => (m && m > 0 ? `PT${Math.round(m)}M` : undefined)
+  const site = 'https://mycompanionapps.com'
+  const photo = recipe.photo ? new URL(recipe.photo, site).toString() : undefined
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Recipe',
+    name: recipe.title,
+    description: recipe.description || undefined,
+    image: photo ? [photo] : undefined,
+    recipeCategory: category,
+    recipeYield: recipe.servings ? `${recipe.servings} servings` : undefined,
+    prepTime: iso(recipe.prepMinutes),
+    cookTime: iso(recipe.cookMinutes),
+    totalTime: iso(recipe.totalMinutes || ((recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)) || null),
+    recipeIngredient: recipe.ingredients,
+    recipeInstructions: recipe.instructions.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
+    author: { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: site },
+    publisher: { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: site },
+    url: `${site}/recipes/${recipe.slug}`,
+  }
+
+  return <>
+  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+  <RecipePage recipe={{
     slug: recipe.slug,
     title: recipe.title,
     description: recipe.description,
@@ -61,4 +89,5 @@ export default async function Page({ params }: Props) {
     // Pinterest: the tall recipe picture is what gets pinned from this page.
     pinImage: recipeTallImageUrl(recipe.id, tallVersion(recipe.title, recipe.photo), 'pin'),
   }} />
+  </>
 }
