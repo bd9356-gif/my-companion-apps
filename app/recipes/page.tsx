@@ -17,7 +17,8 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Chef Jen Recipes',
     description: 'Beautiful recipes created by Chef Jen, your AI cooking companion.',
-    images: ['https://epgtahifcphwjifxmxst.supabase.co/storage/v1/object/public/personal_recipes/recipe-photos/1790286408639-gbgudepbf9a.jpg'],
+    // Facebook preview: the Featured Recipe Collection banner (Dec 29, 2026), so it always matches the rotating six.
+    images: [{ url: '/banners/featured-recipe-collection-og.jpg', width: 1200, height: 630, alt: 'Chef Jen — Featured Recipe Collection' }],
     type: 'website',
     siteName: 'Chef Jen’s Kitchen',
   },

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getPublishedTips } from '@/lib/publishing'
-import { TIP_OG_IMAGE } from './ogImage'
 import ComingSoonBanner from '../components/ComingSoonBanner'
 import FeaturedIntro from '../components/FeaturedIntro'
 
@@ -16,7 +15,8 @@ export const metadata: Metadata = {
     description: 'Have a cooking question? See what happens when you ask Chef Jen, your personal AI cooking companion.',
     type: 'website',
     siteName: 'Chef Jen’s Kitchen',
-    images: [TIP_OG_IMAGE],
+    // Facebook preview: the Featured Cooking Questions banner (Dec 29, 2026). Single tip pages keep TIP_OG_IMAGE.
+    images: [{ url: '/banners/featured-cooking-questions-og.jpg', width: 1200, height: 630, alt: 'Chef Jen — Featured Cooking Questions' }],
   },
 }
 
