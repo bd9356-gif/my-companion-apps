@@ -116,11 +116,7 @@ export default async function RecipesPage() {
         })}
       </div>
 
-      <div style={{ backgroundColor: '#FEF3E8', borderTop: '1px solid #F5D9C0', padding: '48px 24px', textAlign: 'center' }}>
-        <h2 style={{ fontSize: 'clamp(22px, 3vw, 32px)', fontWeight: 700, color: '#2C1810', marginBottom: 12 }}>Want Chef Jen to cook for you?</h2>
-        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>Talk with Chef Jen, create any recipe you can imagine, and send it to the recipe app you already love. Chef Jen&rsquo;s Kitchen is coming soon to iPhone and the web.</p>
-        <Link href="/#how-it-works" style={{ display: 'inline-block', backgroundColor: '#C8401A', color: 'white', padding: '14px 32px', borderRadius: 14, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 16, fontWeight: 700, boxShadow: '0 4px 14px rgba(200,64,26,0.3)' }}>See How Chef Jen&rsquo;s Kitchen Works →</Link>
-      </div>
+      {/* (Dec 29, 2026) The "Want Chef Jen to cook for you?" panel was removed — less reading, less scrolling. */}
 
       <div style={{ padding: '24px', textAlign: 'center', borderTop: '1px solid #F0EBE3' }}>
         <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 12, color: '#A89990', margin: 0 }}>
