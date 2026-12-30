@@ -4,6 +4,7 @@ import { getPublishedTips } from '@/lib/publishing'
 import TrackedLink from '../recipes/TrackedLink'
 import { TIP_OG_IMAGE } from './ogImage'
 import ComingSoonBanner from '../components/ComingSoonBanner'
+import FeaturedIntro from '../components/FeaturedIntro'
 
 // Live: the tips list is exactly the tips published in /admin (Supabase).
 export const dynamic = 'force-dynamic'
@@ -45,23 +46,10 @@ export default async function TipsPage() {
         </Link>
       </div>
 
-      {/* Hero: the Chef Jen AI logo says who wrote these tips (approved Nov 2026, design E,
-          same treatment as the Recipe Collection). */}
-      <div style={{ textAlign: 'center', padding: '18px 24px 36px' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/chef-jen-ai-logo.webp"
-          alt="Chef Jen — Your AI Cooking Companion"
-          width={600}
-          height={371}
-          style={{ display: 'block', width: 'min(300px, 54vw)', height: 'auto', margin: '0 auto 10px' }}
-        />
-        <h1 style={{ fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 700, color: '#2C1810', margin: '0 0 16px', lineHeight: 1.2 }}>
-          Featured Questions with Chef Jen
-        </h1>
-        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 18, color: '#78716C', maxWidth: 560, margin: '0 auto 12px', lineHeight: 1.6 }}>
-          Have a cooking question? See what happens when you ask Chef Jen, your personal AI cooking companion.
-        </p>
+      {/* Opening (Dec 29, 2026): the Featured Cooking Questions banner and "Always something new!"
+          (app/components/FeaturedIntro.tsx) — the same design as Featured Recipes. */}
+      <div style={{ textAlign: 'center', padding: '16px 20px 22px' }}>
+        <FeaturedIntro kind="questions" />
         <ComingSoonBanner />
       </div>
 

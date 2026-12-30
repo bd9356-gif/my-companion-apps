@@ -6,6 +6,7 @@ import { RecipeCard, type RecipeCardData } from './RecipeCard'
 import ChefJenStoryStrip from './ChefJenStoryStrip'
 import FacebookGroupCta from '../components/FacebookGroupCta'
 import ComingSoonBanner from '../components/ComingSoonBanner'
+import FeaturedIntro from '../components/FeaturedIntro'
 
 // Live: the collection is exactly the recipes published in /admin (Supabase).
 export const dynamic = 'force-dynamic'
@@ -24,13 +25,16 @@ export const metadata: Metadata = {
 
 // `inserts` maps "after the Nth card of this section" -> a full-width element spliced
 // into the grid. Positions are counted from the displayed list, not tied to any record.
-function CollectionSection({ title, subtitle, recipes, inserts = {} }: { title: string; subtitle: string; recipes: RecipeCardData[]; inserts?: Record<number, ReactNode> }) {
+function CollectionSection({ title, subtitle, recipes, inserts = {} }: { id?: string; title: string; subtitle: string; recipes: RecipeCardData[]; inserts?: Record<number, ReactNode> }) {
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 60px' }}>
-      <div style={{ marginBottom: 18 }}>
-        <h2 style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: '#2C1810', margin: '0 0 4px' }}>{title}</h2>
-        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 15, color: '#78716C', margin: 0 }}>{subtitle}</p>
-      </div>
+      {/* heading only when there is one (the featured list has none — the banner says it, Dec 29 2026) */}
+      {title && (
+        <div style={{ marginBottom: 18 }}>
+          <h2 style={{ fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, color: '#2C1810', margin: '0 0 4px' }}>{title}</h2>
+          {subtitle && <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 15, color: '#78716C', margin: 0 }}>{subtitle}</p>}
+        </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 28 }}>
         {recipes.map((recipe, i) => (
           <Fragment key={recipe.slug}>
@@ -56,7 +60,7 @@ export default async function RecipesPage() {
   const featured = live.filter((r) => r.featuredRank != null).sort((a, b) => (a.featuredRank as number) - (b.featuredRank as number))
 
   const sections = [
-    { title: 'Featured Recipes', subtitle: 'Chef Jen’s picks right now.', recipes: featured.slice(0, MAX_FEATURED).map(card) },
+    { id: 'featured', title: '', subtitle: '', recipes: featured.slice(0, MAX_FEATURED).map(card) },
   ]
   const total = sections.reduce((n, s) => n + s.recipes.length, 0)
   // Facebook CTA goes after more cards; with a short list it lands on the last card,
@@ -87,19 +91,10 @@ export default async function RecipesPage() {
         <Link href="/" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 18px', borderRadius: 10, textDecoration: 'none', fontFamily: 'system-ui, sans-serif', fontSize: 13, fontWeight: 700 }}>Chef Jen&rsquo;s Kitchen</Link>
       </div>
 
-      {/* Opening: the Chef Jen AI logo says who made these recipes (approved Nov 2026, design D).
-          Kept compact so the first recipe photo still shows on an iPhone's first screen. */}
-      <div style={{ textAlign: 'center', padding: '18px 20px 20px' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/chef-jen-ai-logo.webp"
-          alt="Chef Jen — Your AI Cooking Companion"
-          width={600}
-          height={371}
-          style={{ display: 'block', width: 'min(300px, 54vw)', height: 'auto', margin: '0 auto 10px' }}
-        />
-        <h1 style={{ fontSize: 'clamp(26px, 6.5vw, 46px)', fontWeight: 700, color: '#2C1810', margin: '0 0 8px', lineHeight: 1.2 }}>Chef Jen&rsquo;s Creations</h1>
-        <p style={{ fontFamily: 'system-ui, sans-serif', fontSize: 16, color: '#78716C', maxWidth: 520, margin: '0 auto', lineHeight: 1.5 }}>Every recipe here was created by Chef Jen. Imagine what she could create for you.</p>
+      {/* Opening (Dec 29, 2026): the Featured Recipe Collection banner and "Always something new!"
+          (app/components/FeaturedIntro.tsx). Compact, so the first recipes show right away. */}
+      <div style={{ textAlign: 'center', padding: '16px 20px 22px' }}>
+        <FeaturedIntro kind="recipes" />
         <ComingSoonBanner />
       </div>
 
@@ -109,7 +104,7 @@ export default async function RecipesPage() {
           if (s.recipes.length === 0) return null
           const lineBefore = sections.slice(0, i).some((p) => p.recipes.length > 0)
           return (
-            <Fragment key={s.title}>
+            <Fragment key={s.id}>
               {lineBefore && (
                 <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 48px' }}>
                   <hr style={{ border: 'none', borderTop: '1px solid #F0EBE3' }} />
