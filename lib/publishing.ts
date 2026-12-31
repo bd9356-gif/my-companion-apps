@@ -56,6 +56,7 @@ export interface PublicRecipe {
   servings?: number | null
   difficulty?: string | null // not shown on the page; feeds the Facebook preview card
   featuredRank?: number | null // Featured Recipe Order (set in /admin): 1, 2, 3 … shown first; null = not featured
+  ownedByChefJen?: boolean // Bill's own recipe (Chef Jen's Kitchen as author); false = another account's
 }
 
 type RecipeRow = {
@@ -68,6 +69,7 @@ type RecipeRow = {
   web_slug: string
   web_collection: CollectionKey | null
   created_at: string | null
+  user_id?: string | null
   prep_time_minutes?: unknown
   cook_time_minutes?: unknown
   total_time_minutes?: unknown
@@ -140,10 +142,13 @@ function toPublicRecipe(r: RecipeRow): PublicRecipe {
     totalMinutes: positiveNumber(r.total_time_minutes),
     servings: positiveNumber(r.servings),
     difficulty: r.difficulty || null,
+    ownedByChefJen: String(r.user_id || '').toLowerCase() === OWNER_USER_ID,
   }
 }
 
-const RECIPE_COLUMNS = 'id, title, description, photo_url, ingredients, instructions, web_slug, web_collection, created_at'
+const RECIPE_COLUMNS = 'id, title, description, photo_url, ingredients, instructions, web_slug, web_collection, created_at, user_id'
+// Bill's account (not a secret) — his recipes show Chef Jen's Kitchen as author.
+export const OWNER_USER_ID = '7f021ea0-eade-4a67-8dfb-fb62aa56ec0e'
 const RECIPE_DETAIL_COLUMNS = `${RECIPE_COLUMNS}, prep_time_minutes, cook_time_minutes, total_time_minutes, servings, difficulty`
 
 export async function getPublishedRecipes(): Promise<PublicRecipe[]> {
@@ -152,7 +157,7 @@ export async function getPublishedRecipes(): Promise<PublicRecipe[]> {
   const { data, error } = await sb
     .from('personal_recipes')
     .select(RECIPE_COLUMNS)
-    .eq('published', true)
+    .eq('sharing_enabled', true)   // Phase 1 switch-over: Shared replaces Published
     .is('deleted_at', null)
     .not('web_slug', 'is', null)
     .order('created_at', { ascending: true })
@@ -162,7 +167,7 @@ export async function getPublishedRecipes(): Promise<PublicRecipe[]> {
   const { data: ranks, error: rankError } = await sb
     .from('personal_recipes')
     .select('id, web_featured_rank')
-    .eq('published', true)
+    .eq('sharing_enabled', true)
     .is('deleted_at', null)
     .not('web_featured_rank', 'is', null)
   if (rankError) console.error('getPublishedRecipes (featured order)', rankError.message)
@@ -180,7 +185,7 @@ export async function getPublishedRecipe(slug: string): Promise<PublicRecipe | n
     .from('personal_recipes')
     .select(columns)
     .eq('web_slug', slug)
-    .eq('published', true)
+    .eq('sharing_enabled', true)   // only Shared recipes have a public page
     .is('deleted_at', null)
     .maybeSingle()
   let { data, error } = await query(RECIPE_DETAIL_COLUMNS)

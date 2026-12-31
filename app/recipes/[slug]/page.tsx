@@ -4,10 +4,9 @@
 // Every recipe page on the site now comes from here — no hand-typed copies remain.
 
 import type { Metadata } from 'next'
-import { redirect } from 'next/navigation'
 import RecipePage from '../RecipePage'
 import RecipeUnavailable from '../RecipeUnavailable'
-import { getPublishedRecipe, unpublishedRecipeDestination, recipeCardImageUrl, recipeTallImageUrl, COLLECTIONS } from '@/lib/publishing'
+import { getPublishedRecipe, recipeCardImageUrl, recipeTallImageUrl, COLLECTIONS } from '@/lib/publishing'
 import { cardVersion, tallVersion } from '@/lib/recipeCard/layout'
 
 export const dynamic = 'force-dynamic'
@@ -18,11 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const recipe = await getPublishedRecipe(slug)
   if (!recipe) return { title: 'Recipe No Longer Available — Chef Jen’s Kitchen', robots: { index: false } }
+  const mine = recipe.ownedByChefJen
   return {
-    title: `${recipe.title} — Chef Jen | Chef Jen’s Kitchen`,
+    title: mine ? `${recipe.title} — Chef Jen | Chef Jen’s Kitchen` : `${recipe.title} — Chef Jen’s Kitchen`,
     description: recipe.description,
+    // Recipes from other accounts are never offered to search engines.
+    ...(mine ? {} : { robots: { index: false, follow: false } }),
     openGraph: {
-      title: `${recipe.title} — Created by Chef Jen`,
+      title: mine ? `${recipe.title} — Created by Chef Jen` : recipe.title,
       description: recipe.description,
       // Facebook preview: the recipe card (photo, title, facts, key ingredients), generated
       // automatically. Falls back to the photo itself if the card can't be made.
@@ -41,13 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params
   const recipe = await getPublishedRecipe(slug)
-  // Switched off but still in MyRecipe: send visitors to the recipe's share page (keeps old links working).
-  // Unknown or deleted: the branded "no longer available" page (Phase 1, Dec 31 2026).
-  if (!recipe) {
-    const destination = await unpublishedRecipeDestination(slug)
-    if (destination) redirect(destination)
-    return <RecipeUnavailable />
-  }
+  // Not Shared, deleted or unknown: the branded "no longer available" page (Phase 1 switch-over).
+  if (!recipe) return <RecipeUnavailable recipeRef={slug} />
 
   const category = COLLECTIONS.find((c) => c.key === recipe.collection)?.title || 'Chef Jen Recipes'
 
@@ -71,8 +68,9 @@ export default async function Page({ params }: Props) {
     totalTime: iso(recipe.totalMinutes || ((recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)) || null),
     recipeIngredient: recipe.ingredients,
     recipeInstructions: recipe.instructions.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
-    author: { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: site },
-    publisher: { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: site },
+    // Chef Jen's Kitchen on Bill's recipes; other accounts keep their own authorship.
+    author: recipe.ownedByChefJen ? { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: site } : { '@type': 'Organization', name: 'MyRecipe Companion' },
+    publisher: recipe.ownedByChefJen ? { '@type': 'Organization', name: 'Chef Jen’s Kitchen', url: site } : undefined,
     url: `${site}/recipes/${recipe.slug}`,
   }
 

@@ -160,7 +160,7 @@ export default function FeaturedOrder({ session, kind = 'recipes', items }: { se
           style={{ flex: '1 1 160px', padding: '8px 10px', fontSize: 15, border: '1px solid #D6D3D1', borderRadius: 10 }} />
       </div>
       <div style={{ ...card, overflow: 'auto', maxHeight: 340 }}>
-        {available.length === 0 && <div style={{ padding: 14, color: '#78716C', fontSize: 14 }}>{published.length ? 'Nothing else to add.' : `No published ${kind} yet.`}</div>}
+        {available.length === 0 && <div style={{ padding: 14, color: '#78716C', fontSize: 14 }}>{published.length ? 'Nothing else to add.' : kind === 'recipes' ? 'No shared recipes yet.' : `No published ${kind} yet.`}</div>}
         {available.map((r, i) => (
           <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderTop: i ? '1px solid #F5F5F4' : 'none' }}>
             {kind === 'recipes' && <Thumb url={r.photo_url ?? null} />}

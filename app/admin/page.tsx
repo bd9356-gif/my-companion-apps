@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient, type Session } from '@supabase/supabase-js'
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ADMIN_EMAIL, COLLECTIONS } from '@/lib/publishing'
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ADMIN_EMAIL } from '@/lib/publishing'
 import FeaturedOrder from './FeaturedOrder'
 import { fromFacebook } from '@/lib/facebookRecipes'
 
@@ -120,7 +120,7 @@ export default function AdminPage() {
   }
 
   const q = search.trim().toLowerCase()
-  const shownRecipes = useMemo(() => recipes.filter((r) => (!publishedOnly || r.published) && (!sharedOnly || r.sharing_enabled) && (!q || (r.title || '').toLowerCase().includes(q))), [recipes, publishedOnly, sharedOnly, q])
+  const shownRecipes = useMemo(() => recipes.filter((r) => (!sharedOnly || r.sharing_enabled) && (!q || (r.title || '').toLowerCase().includes(q))), [recipes, sharedOnly, q])
   const shownTips = useMemo(() => tips.filter((t) => (!publishedOnly || t.published) && (!q || (t.title || '').toLowerCase().includes(q))), [tips, publishedOnly, q])
 
   const page: React.CSSProperties = { minHeight: '100vh', backgroundColor: '#FAFAF9', fontFamily: font, color: '#1C1917' }
@@ -168,7 +168,6 @@ export default function AdminPage() {
     )
   }
 
-  const recipesPublished = recipes.filter((r) => r.published).length
   const sharingReady = recipes.some((r) => typeof r.sharing_enabled === 'boolean') // 005 has run
   const recipesShared = recipes.filter((r) => r.sharing_enabled).length
   // Review list (Dec 31 2026): recipes opened from Facebook posts, and recipes published on the
@@ -186,7 +185,7 @@ export default function AdminPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
             <h1 style={{ fontSize: 24, margin: 0 }}>Website Publishing</h1>
-            <p style={{ color: '#78716C', fontSize: 13, margin: '4px 0 0' }}>Choose what appears on mycompanionapps.com. Content is created and edited in MyRecipe Companion.</p>
+            <p style={{ color: '#78716C', fontSize: 13, margin: '4px 0 0' }}>Recipes: Shared gives a recipe its public page and link; Featured picks the six on the collection. Content is created and edited in MyRecipe Companion.</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={() => { setLoading(true); load(session) }} style={{ padding: '8px 14px', border: '1px solid #D6D3D1', borderRadius: 10, background: 'white', cursor: 'pointer', fontSize: 13 }}>{loading ? 'Loading…' : 'Refresh'}</button>
@@ -198,7 +197,7 @@ export default function AdminPage() {
           <input placeholder="Search by name…" value={search} onChange={(e) => setSearch(e.target.value)}
             style={{ flex: '1 1 220px', padding: '10px 12px', fontSize: 15, border: '1px solid #D6D3D1', borderRadius: 10 }} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#57534E' }}>
-            <input type="checkbox" checked={publishedOnly} onChange={(e) => setPublishedOnly(e.target.checked)} /> Published only
+            <input type="checkbox" checked={publishedOnly} onChange={(e) => setPublishedOnly(e.target.checked)} /> Published tips only
           </label>
           {sharingReady && (
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#57534E' }}>
@@ -242,10 +241,11 @@ export default function AdminPage() {
         )}
 
         {/* Featured Recipe Order — what shows first on the Recipe Collection */}
-        {session && <FeaturedOrder session={session} kind="recipes" items={recipes} />}
+        {/* Featured picks from Shared recipes (Phase 1 switch-over). */}
+        {session && <FeaturedOrder session={session} kind="recipes" items={recipes.map((r) => ({ ...r, published: !!r.sharing_enabled }))} />}
 
         {/* Recipes */}
-        <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesPublished} published{sharingReady ? ` · ${recipesShared} shared` : ''} of {recipes.length}</span></h2>
+        <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesShared} shared of {recipes.length}</span></h2>
         <div style={{ ...card, overflow: 'hidden', marginBottom: 32 }}>
           {shownRecipes.length === 0 && <div style={{ padding: 16, color: '#78716C', fontSize: 14 }}>{loading ? 'Loading…' : 'No recipes.'}</div>}
           {shownRecipes.map((r, i) => (
@@ -261,25 +261,13 @@ export default function AdminPage() {
                   {r.web_slug && <> · <a href={`/recipes/${r.web_slug}`} target="_blank" rel="noreferrer" style={{ color: ACCENT }}>/recipes/{r.web_slug}</a></>}
                 </div>
               </div>
-              <select value={r.web_collection || ''} disabled={busy === r.id}
-                onChange={(e) => save('recipe', r.id, { web_collection: e.target.value || null })}
-                style={{ padding: '7px 8px', fontSize: 13, border: '1px solid #D6D3D1', borderRadius: 8, background: 'white' }}>
-                <option value="" disabled={r.published}>Collection…</option>
-                {COLLECTIONS.map((c) => <option key={c.key} value={c.key}>{c.title}</option>)}
-              </select>
               {sharingReady && (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                   <Toggle on={!!r.sharing_enabled} disabled={busy === r.id || busy === 'bulk'} title="Shared"
-                    onChange={(v) => { if (v || confirm('Stop sharing this recipe? It also comes off the website and out of Featured.')) share([r.id], v) }} />
+                    onChange={(v) => { if (v || confirm('Stop sharing this recipe? Its links will show “no longer available” and it comes out of Featured.')) share([r.id], v) }} />
                   <span style={{ fontSize: 10, color: '#78716C' }}>Shared</span>
                 </div>
               )}
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                <Toggle on={r.published} disabled={busy === r.id || (!r.published && !r.web_collection)}
-                  title={!r.web_collection ? 'Pick a collection first' : undefined}
-                  onChange={(v) => save('recipe', r.id, { published: v })} />
-                <span style={{ fontSize: 10, color: '#78716C' }}>Website</span>
-              </div>
             </div>
           ))}
         </div>

@@ -15,7 +15,8 @@ const MAX_FEATURED = 50
 /** recipes → personal_recipes (deleted ones excluded); tips → notes. */
 function target(req: NextRequest) {
   const tips = req.nextUrl.searchParams.get('kind') === 'tips'
-  return { table: tips ? 'notes' : 'personal_recipes', softDelete: !tips, label: tips ? 'tips' : 'recipes' }
+  // Recipes: picked from Shared recipes (Phase 1 switch-over). Tips: published tips.
+  return { table: tips ? 'notes' : 'personal_recipes', softDelete: !tips, label: tips ? 'tips' : 'shared recipes', live: tips ? 'published' : 'sharing_enabled' }
 }
 
 export async function GET(req: NextRequest) {
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
   let q = sb.from(t.table)
     .select('id, web_featured_rank')
     .eq('user_id', userId)
-    .eq('published', true)
+    .eq(t.live, true)
   if (t.softDelete) q = q.is('deleted_at', null)
   const { data, error } = await q
     .not('web_featured_rank', 'is', null)
@@ -50,11 +51,11 @@ export async function POST(req: NextRequest) {
 
   // Every id must be one of the admin's published recipes / tips.
   if (ids.length) {
-    let q = sb.from(t.table).select('id').eq('user_id', userId).eq('published', true).in('id', ids)
+    let q = sb.from(t.table).select('id').eq('user_id', userId).eq(t.live, true).in('id', ids)
     if (t.softDelete) q = q.is('deleted_at', null)
     const { data, error } = await q
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    if ((data || []).length !== ids.length) return NextResponse.json({ error: `Only published ${t.label} can be featured` }, { status: 400 })
+    if ((data || []).length !== ids.length) return NextResponse.json({ error: `Only ${t.label} can be featured` }, { status: 400 })
   }
 
   // Un-feature everything not in the list, then number the list 1, 2, 3 …
