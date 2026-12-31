@@ -119,9 +119,12 @@ export default function AdminPage() {
     else setLinkSent(true)
   }
 
-  const q = search.trim().toLowerCase()
-  const shownRecipes = useMemo(() => recipes.filter((r) => (!sharedOnly || r.sharing_enabled) && (!q || (r.title || '').toLowerCase().includes(q))), [recipes, sharedOnly, q])
-  const shownTips = useMemo(() => tips.filter((t) => (!publishedOnly || t.published) && (!q || (t.title || '').toLowerCase().includes(q))), [tips, publishedOnly, q])
+  // Search ignores case, spaces, apostrophes and punctuation: "bills lemon" finds "Bill’sLemon".
+  const norm = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '')
+  const q = norm(search)
+  const searching = q.length > 0
+  const shownRecipes = useMemo(() => recipes.filter((r) => (!sharedOnly || r.sharing_enabled) && (!q || norm(r.title || '').includes(q))), [recipes, sharedOnly, q])
+  const shownTips = useMemo(() => tips.filter((t) => (!publishedOnly || t.published) && (!q || norm(t.title || '').includes(q))), [tips, publishedOnly, q])
 
   const page: React.CSSProperties = { minHeight: '100vh', backgroundColor: '#FAFAF9', fontFamily: font, color: '#1C1917' }
   const wrap: React.CSSProperties = { maxWidth: 960, margin: '0 auto', padding: '24px 16px 80px' }
@@ -209,7 +212,7 @@ export default function AdminPage() {
         {error && <div style={{ ...card, borderColor: '#FCA5A5', backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '10px 14px', fontSize: 14, marginBottom: 16 }}>{error}</div>}
 
         {/* Review list: previously published recipes — Bill decides which are shared */}
-        {toReview.length > 0 && (
+        {!searching && toReview.length > 0 && (
           <div style={{ ...card, borderColor: '#FDBA74', backgroundColor: '#FFF7ED', padding: 14, marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
@@ -242,7 +245,7 @@ export default function AdminPage() {
 
         {/* Featured Recipe Order — what shows first on the Recipe Collection */}
         {/* Featured picks from Shared recipes (Phase 1 switch-over). */}
-        {session && <FeaturedOrder session={session} kind="recipes" items={recipes.map((r) => ({ ...r, published: !!r.sharing_enabled }))} />}
+        {!searching && session && <FeaturedOrder session={session} kind="recipes" items={recipes.map((r) => ({ ...r, published: !!r.sharing_enabled }))} />}
 
         {/* Recipes */}
         <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesShared} shared of {recipes.length}</span></h2>
@@ -273,7 +276,7 @@ export default function AdminPage() {
         </div>
 
         {/* Featured Tip Order — what shows on the Cooking Tips page */}
-        {session && <FeaturedOrder session={session} kind="tips" items={tips} />}
+        {!searching && session && <FeaturedOrder session={session} kind="tips" items={tips} />}
 
         {/* Tips */}
         <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Chef Jen Tips <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {tipsPublished} published of {tips.length}</span></h2>

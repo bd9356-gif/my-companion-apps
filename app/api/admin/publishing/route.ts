@@ -1,13 +1,14 @@
 // Admin publishing API — the only place that can change published / web_slug / web_collection /
 // sharing_enabled. Every request must carry the admin's session (lib/adminAuth.ts). Rows are always
 // scoped to that user's id.
-// Sharing (Phase 1, Dec 31 2026 — supabase/005_recipe_sharing.sql): Shared ON gives the recipe its
-// permanent address (if it has none yet). Shared OFF (Stop Sharing) also takes it off the website
-// and out of Featured. Publishing a recipe also turns Shared ON. Bulk: { kind, ids, sharing_enabled }.
+// Recipes (Phase 1 switch-over, Dec 31 2026): only Shared ON/OFF — { kind: 'recipe', id | ids,
+// sharing_enabled }. Shared ON gives the recipe its permanent address (if it has none yet); Shared
+// OFF (Stop Sharing) also takes it out of Featured. Featured order: /api/admin/featured.
+// Tips: Published ON/OFF as before (first publish assigns the address).
 
 import { NextRequest, NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { COLLECTIONS, STATIC_TIP_SLUGS, LEGACY_RECIPE_SLUGS, slugify } from '@/lib/publishing'
+import { STATIC_TIP_SLUGS, LEGACY_RECIPE_SLUGS, slugify } from '@/lib/publishing'
 import { requireAdmin } from '@/lib/adminAuth'
 
 export const dynamic = 'force-dynamic'
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
   const { sb, userId } = auth
 
   const body = await req.json().catch(() => null) as
-    { kind?: string; id?: string; ids?: string[]; published?: boolean; web_collection?: string | null; sharing_enabled?: boolean } | null
+    { kind?: string; id?: string; ids?: string[]; published?: boolean; sharing_enabled?: boolean } | null
 
   // Bulk Shared ON/OFF for recipes (the review list's "Switch on all").
   if (body?.kind === 'recipe' && Array.isArray(body.ids) && typeof body.sharing_enabled === 'boolean') {
@@ -69,43 +70,27 @@ export async function POST(req: NextRequest) {
   if (!body?.id || (body.kind !== 'recipe' && body.kind !== 'tip')) {
     return NextResponse.json({ error: 'Bad request' }, { status: 400 })
   }
-  if (body.kind === 'recipe' && typeof body.sharing_enabled === 'boolean') {
+  if (body.kind === 'recipe') {
+    if (typeof body.sharing_enabled !== 'boolean') return NextResponse.json({ error: 'Recipes use the Shared switch' }, { status: 400 })
     const r = await setSharing(sb, userId, body.id, body.sharing_enabled)
     if ('error' in r) return NextResponse.json({ error: r.error }, { status: r.status })
     return NextResponse.json({ item: r.item })
   }
 
-  const table = body.kind === 'recipe' ? 'personal_recipes' : 'notes'
-  const cols = body.kind === 'recipe'
-    ? RECIPE_COLS
-    : 'id, title, created_at, published, web_slug'
+  // Tips (the notes table): Published ON/OFF.
+  const table = 'notes'
+  const cols = 'id, title, created_at, published, web_slug'
 
   const { data: row, error } = await sb.from(table).select(cols).eq('id', body.id).eq('user_id', userId).maybeSingle()
   if (error || !row) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  const current = row as unknown as { title: string | null; published: boolean; web_slug: string | null; web_collection?: string | null }
+  const current = row as unknown as { title: string | null; published: boolean; web_slug: string | null }
 
   const update: Record<string, unknown> = {}
-
-  if (body.kind === 'recipe' && 'web_collection' in body) {
-    const c = body.web_collection || null
-    if (c && !COLLECTIONS.some((x) => x.key === c)) return NextResponse.json({ error: 'Unknown collection' }, { status: 400 })
-    update.web_collection = c
-  }
   if (typeof body.published === 'boolean') update.published = body.published
 
-  const willBePublished = (update.published ?? current.published) as boolean
-  const collectionAfter = ('web_collection' in update ? update.web_collection : current.web_collection) as string | null
-  if (body.kind === 'recipe' && willBePublished && !collectionAfter) {
-    return NextResponse.json({ error: 'Pick a collection before publishing' }, { status: 400 })
-  }
-
   // First publish assigns the permanent address. It never changes after this.
-  if (willBePublished && !current.web_slug) {
-    update.web_slug = await uniqueSlug(sb, table, current.title || 'untitled', body.kind === 'tip' ? STATIC_TIP_SLUGS : LEGACY_RECIPE_SLUGS)
-  }
-  // A published recipe is a shared recipe (set separately so this works before 005 has run).
-  if (body.kind === 'recipe' && update.published === true) {
-    await sb.from(table).update({ sharing_enabled: true }).eq('id', body.id).eq('user_id', userId)
+  if (update.published === true && !current.web_slug) {
+    update.web_slug = await uniqueSlug(sb, table, current.title || 'untitled', STATIC_TIP_SLUGS)
   }
 
   if (Object.keys(update).length === 0) return NextResponse.json({ item: row })
@@ -117,7 +102,7 @@ export async function POST(req: NextRequest) {
 }
 
 // Shared ON: give the recipe its permanent address if it has none (never changes after).
-// Shared OFF (Stop Sharing): also off the website and out of Featured.
+// Shared OFF (Stop Sharing): also out of Featured (published is cleared too — no longer used for recipes).
 async function setSharing(sb: SupabaseClient, userId: string, id: string, on: boolean):
   Promise<{ item: unknown } | { error: string; status: number }> {
   const { data: row, error } = await sb.from('personal_recipes').select(RECIPE_COLS)
