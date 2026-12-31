@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import ComingSoonBanner from '../components/ComingSoonBanner'
+import SendToRecipeApp from './SendToRecipeApp'
 
 // Universal recipe page (Phase 1, Dec 31 2026) — the one recipe page used by Featured Recipes,
 // Facebook, Pinterest and direct sharing. Layout from the MyRecipe share page (Banana Pudding):
-// 1 photo · 2 title · 3 description · 4 servings / prep / cook · 5 Chef Jen's Kitchen panel ·
+// 1 photo · 2 title · 3 description · 4 servings / prep / cook · Send to Recipe App · 5 Chef Jen's Kitchen panel ·
 // 6 ingredients · 7 numbered instructions · 8 Explore Featured Recipes · 9 minimal footer.
 // Mobile first: warm cream background, white cards, orange accents. No header bar.
 // The recipe data that recipe apps import is added by app/recipes/[slug]/page.tsx.
@@ -76,6 +77,13 @@ export default function RecipePage({ recipe }: { recipe: RecipeData }) {
                 <span style={{ color: '#9CA3AF', marginRight: 6 }}>{f.label}</span><strong>{f.value}</strong>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Send to Recipe App — the clean permanent address to the phone's share menu (Jan 2027) */}
+        {recipe.slug && (
+          <div style={{ marginTop: 16 }}>
+            <SendToRecipeApp url={`https://mycompanionapps.com/recipes/${recipe.slug}`} slug={recipe.slug} />
           </div>
         )}
 
