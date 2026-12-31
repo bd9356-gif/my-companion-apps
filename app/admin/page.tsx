@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient, type Session } from '@supabase/supabase-js'
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ADMIN_EMAIL, COLLECTIONS } from '@/lib/publishing'
 import FeaturedOrder from './FeaturedOrder'
+import { fromFacebook } from '@/lib/facebookRecipes'
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' },
@@ -87,15 +88,19 @@ export default function AdminPage() {
   async function share(ids: string[], on: boolean) {
     if (!session || ids.length === 0) return
     setBusy(ids.length === 1 ? ids[0] : 'bulk'); setError('')
-    const res = await fetch('/api/admin/publishing', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-      body: JSON.stringify(ids.length === 1 ? { kind: 'recipe', id: ids[0], sharing_enabled: on } : { kind: 'recipe', ids, sharing_enabled: on }),
-    })
-    const json = await res.json().catch(() => ({}))
-    const items = (json.items || (json.item ? [json.item] : [])) as Recipe[]
-    if (items.length) setRecipes((rs) => rs.map((r) => ({ ...r, ...(items.find((x) => x.id === r.id) || {}) })))
-    if (!res.ok) setError(json.error || `Error ${res.status}`)
+    // Several at once go in batches of 20, so a long list never runs into a server time limit.
+    for (let i = 0; i < ids.length; i += 20) {
+      const batch = ids.slice(i, i + 20)
+      const res = await fetch('/api/admin/publishing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify(batch.length === 1 && ids.length === 1 ? { kind: 'recipe', id: batch[0], sharing_enabled: on } : { kind: 'recipe', ids: batch, sharing_enabled: on }),
+      })
+      const json = await res.json().catch(() => ({}))
+      const items = (json.items || (json.item ? [json.item] : [])) as Recipe[]
+      if (items.length) setRecipes((rs) => rs.map((r) => ({ ...r, ...(items.find((x) => x.id === r.id) || {}) })))
+      if (!res.ok) { setError(json.error || `Error ${res.status}`); break }
+    }
     setBusy(null)
   }
 
@@ -166,8 +171,13 @@ export default function AdminPage() {
   const recipesPublished = recipes.filter((r) => r.published).length
   const sharingReady = recipes.some((r) => typeof r.sharing_enabled === 'boolean') // 005 has run
   const recipesShared = recipes.filter((r) => r.sharing_enabled).length
-  // Review list: published once (they have a permanent address), switched off since, not shared yet.
-  const toReview = recipes.filter((r) => sharingReady && r.web_slug && !r.published && !r.sharing_enabled)
+  // Review list (Dec 31 2026): recipes opened from Facebook posts, and recipes published on the
+  // website at some point (they have a permanent address) — not shared yet. Bill decides.
+  const toReview = recipes.filter((r) => sharingReady && !r.sharing_enabled && (fromFacebook(r.id) || !!r.web_slug))
+  const reviewGroups = [
+    { label: 'From Facebook posts', items: toReview.filter((r) => fromFacebook(r.id)) },
+    { label: 'Previously published (not seen from Facebook)', items: toReview.filter((r) => !fromFacebook(r.id)) },
+  ].filter((g) => g.items.length > 0)
   const tipsPublished = tips.filter((t) => t.published).length
 
   return (
@@ -204,24 +214,29 @@ export default function AdminPage() {
           <div style={{ ...card, borderColor: '#FDBA74', backgroundColor: '#FFF7ED', padding: 14, marginBottom: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 15 }}>Previously published — review sharing ({toReview.length})</div>
-                <div style={{ fontSize: 13, color: '#78716C', marginTop: 2 }}>These were on the website once, so old posts may link to them. Switch on the ones that should stay shared.</div>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>Review sharing ({toReview.length})</div>
+                <div style={{ fontSize: 13, color: '#78716C', marginTop: 2 }}>Opened from your Facebook posts, or once on the website. Switch on the ones whose links should keep working.</div>
               </div>
               <button disabled={busy === 'bulk'} onClick={() => { if (confirm(`Switch Shared ON for all ${toReview.length} recipes?`)) share(toReview.map((r) => r.id), true) }}
                 style={{ padding: '9px 14px', fontSize: 14, fontWeight: 700, color: 'white', backgroundColor: ACCENT, border: 'none', borderRadius: 10, cursor: 'pointer', opacity: busy === 'bulk' ? 0.5 : 1 }}>
                 {busy === 'bulk' ? 'Switching on…' : `Switch on all ${toReview.length}`}
               </button>
             </div>
-            <div style={{ marginTop: 10, maxHeight: 260, overflowY: 'auto', backgroundColor: 'white', borderRadius: 10, border: '1px solid #FED7AA' }}>
-              {toReview.map((r, i) => (
+            <div style={{ marginTop: 10, maxHeight: 360, overflowY: 'auto', backgroundColor: 'white', borderRadius: 10, border: '1px solid #FED7AA' }}>
+              {reviewGroups.map((g) => (<div key={g.label}>
+              <div style={{ position: 'sticky', top: 0, backgroundColor: '#FFEDD5', padding: '6px 12px', fontSize: 12, fontWeight: 700, color: '#9A3412' }}>{g.label} ({g.items.length})</div>
+              {g.items.map((r, i) => (
                 <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderTop: i ? '1px solid #FFEDD5' : 'none' }}>
                   <div style={{ flex: 1, minWidth: 0, fontSize: 14 }}>
                     <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title || 'Untitled'}</div>
-                    <a href={`/recipes/${r.web_slug}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: ACCENT }}>/recipes/{r.web_slug}</a>
+                    {r.web_slug
+                      ? <a href={`/recipes/${r.web_slug}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: ACCENT }}>/recipes/{r.web_slug}</a>
+                      : <a href={`https://recipe.mycompanionapps.com/r/${r.id.toLowerCase().slice(0, 8)}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: ACCENT }}>recipe.mycompanionapps.com/r/{r.id.toLowerCase().slice(0, 8)}</a>}
                   </div>
                   <Toggle on={false} disabled={busy === r.id || busy === 'bulk'} title="Shared" onChange={() => share([r.id], true)} />
                 </div>
               ))}
+              </div>))}
             </div>
           </div>
         )}
