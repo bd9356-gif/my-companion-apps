@@ -7,7 +7,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js'
 
 export const SUPABASE_URL = 'https://epgtahifcphwjifxmxst.supabase.co'
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_yMgB7J2Z2N6YhD_8llRXKQ_GjiY4qJf'
-export const ADMIN_EMAIL = 'bd9356@gmail.com'
+// The admin is identified by account ID (OWNER_USER_ID below), not by email address (Jan 2027).
 
 export const COLLECTIONS = [
   { key: 'everyday-favorites', title: 'Everyday Favorites', subtitle: 'Easy, satisfying recipes made for real life.' },

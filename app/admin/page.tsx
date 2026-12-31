@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient, type Session } from '@supabase/supabase-js'
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ADMIN_EMAIL } from '@/lib/publishing'
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, OWNER_USER_ID } from '@/lib/publishing'
 import FeaturedOrder from './FeaturedOrder'
 import { fromFacebook } from '@/lib/facebookRecipes'
 
@@ -38,7 +38,7 @@ function Toggle({ on, disabled, onChange, title }: { on: boolean; disabled?: boo
 export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
-  const [email, setEmail] = useState(ADMIN_EMAIL)
+  const [email, setEmail] = useState('')
   const [linkSent, setLinkSent] = useState(false)
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [tips, setTips] = useState<Tip[]>([])
@@ -50,7 +50,7 @@ export default function AdminPage() {
   const [sharedOnly, setSharedOnly] = useState(false)
 
   const load = useCallback(async (s: Session | null) => {
-    if (!s || (s.user?.email || '').toLowerCase() !== ADMIN_EMAIL) { setLoading(false); return }
+    if (!s || String(s.user?.id || '').toLowerCase() !== OWNER_USER_ID) { setLoading(false); return }
     const res = await fetch('/api/admin/publishing', { headers: { Authorization: `Bearer ${s.access_token}` }, cache: 'no-store' })
     const json = await res.json().catch(() => ({}))
     if (!res.ok) setError(json.error || `Error ${res.status}`)
@@ -67,7 +67,7 @@ export default function AdminPage() {
     return () => sub.subscription.unsubscribe()
   }, [load])
 
-  const isAdmin = (session?.user?.email || '').toLowerCase() === ADMIN_EMAIL
+  const isAdmin = String(session?.user?.id || '').toLowerCase() === OWNER_USER_ID
 
   async function save(kind: 'recipe' | 'tip', id: string, change: { published?: boolean; web_collection?: string | null }) {
     if (!session) return
@@ -109,11 +109,8 @@ export default function AdminPage() {
     const trimmed = email.trim()
     const { error } = await supabase.auth.signInWithOtp({
       email: trimmed,
-      // Only auto-create an account for the admin email itself — anyone else
-      // typing a different address into this form still gets blocked, since
-      // false here would also block bd9356@gmail.com from ever signing in
-      // if it was never used to make an account inside the app itself.
-      options: { emailRedirectTo: `${window.location.origin}/admin`, shouldCreateUser: trimmed.toLowerCase() === ADMIN_EMAIL },
+      // Existing accounts only — this form never creates one. Only the owner's account ID gets in.
+      options: { emailRedirectTo: `${window.location.origin}/admin`, shouldCreateUser: false },
     })
     if (error) setError(error.message)
     else setLinkSent(true)

@@ -1,9 +1,9 @@
 // Website admin sign-in check, shared by the /api/admin routes. Every request must carry the
-// admin's Supabase session token; it is verified server-side and the email must be ADMIN_EMAIL.
+// admin's Supabase session token; it is verified server-side and must be the owner's account ID.
 
 import { NextRequest, NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { serviceClient, ADMIN_EMAIL } from '@/lib/publishing'
+import { serviceClient, OWNER_USER_ID } from '@/lib/publishing'
 
 export type Admin = { sb: SupabaseClient; userId: string }
 
@@ -14,7 +14,7 @@ export async function requireAdmin(req: NextRequest): Promise<Admin | NextRespon
   if (!token) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   const { data, error } = await sb.auth.getUser(token)
   const user = data?.user
-  if (error || !user || (user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+  if (error || !user || String(user.id).toLowerCase() !== OWNER_USER_ID) {
     return NextResponse.json({ error: 'Not authorized' }, { status: 403 })
   }
   return { sb, userId: user.id }
