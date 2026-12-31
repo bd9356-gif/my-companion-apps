@@ -4,8 +4,8 @@ import SendToRecipeApp from './SendToRecipeApp'
 
 // Universal recipe page (Phase 1, Dec 31 2026) — the one recipe page used by Featured Recipes,
 // Facebook, Pinterest and direct sharing. Layout from the MyRecipe share page (Banana Pudding):
-// 1 photo · 2 title · 3 description · 4 servings / prep / cook · Send to Recipe App · 5 Chef Jen's Kitchen panel ·
-// 6 ingredients · 7 numbered instructions · 8 Explore Featured Recipes · 9 minimal footer.
+// 1 photo · 2 title · 3 description · 4 servings / prep / cook · 5 Chef Jen's Kitchen panel ·
+// 6 ingredients · 7 numbered instructions · Send to Recipe App · 8 Explore Featured Recipes · 9 minimal footer.
 // Mobile first: warm cream background, white cards, orange accents. No header bar.
 // The recipe data that recipe apps import is added by app/recipes/[slug]/page.tsx.
 
@@ -80,13 +80,6 @@ export default function RecipePage({ recipe }: { recipe: RecipeData }) {
           </div>
         )}
 
-        {/* Send to Recipe App — the clean permanent address to the phone's share menu (Jan 2027) */}
-        {recipe.slug && (
-          <div style={{ marginTop: 16 }}>
-            <SendToRecipeApp url={`https://mycompanionapps.com/recipes/${recipe.slug}`} slug={recipe.slug} />
-          </div>
-        )}
-
         {/* 5. Chef Jen's Kitchen panel (words and link live in ComingSoonBanner — change there at launch) */}
         <div style={{ margin: '0 0 20px', padding: '0 8px' }}>
           <ComingSoonBanner />
@@ -120,6 +113,9 @@ export default function RecipePage({ recipe }: { recipe: RecipeData }) {
             </ol>
           </section>
         )}
+
+        {/* Send to Recipe App — the clean permanent address to the phone's share menu (Jan 2027) */}
+        {recipe.slug && <SendToRecipeApp url={`https://mycompanionapps.com/recipes/${recipe.slug}`} slug={recipe.slug} />}
 
         {/* 8. Explore Featured Recipes */}
         <div style={{ textAlign: 'center', margin: '8px 0 0' }}>
