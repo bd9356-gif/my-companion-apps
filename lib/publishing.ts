@@ -194,9 +194,9 @@ export async function getPublishedRecipe(slug: string): Promise<PublicRecipe | n
 }
 
 // Where a recipe address goes when the recipe is switched off: its share page in
-// the app (so old Pinterest/Facebook links still land on the recipe), or the
-// collection if the recipe no longer exists.
-export async function unpublishedRecipeDestination(slug: string): Promise<string> {
+// the app (so old Pinterest/Facebook links still land on the recipe), or null if the
+// recipe no longer exists (the page then shows "This recipe is no longer available").
+export async function unpublishedRecipeDestination(slug: string): Promise<string | null> {
   const sb = serviceClient()
   if (!sb) return '/recipes'
   const { data } = await sb
@@ -205,7 +205,7 @@ export async function unpublishedRecipeDestination(slug: string): Promise<string
     .eq('web_slug', slug)
     .is('deleted_at', null)
     .maybeSingle()
-  return data?.id ? `https://recipe.mycompanionapps.com/share/${data.id}` : '/recipes'
+  return data?.id ? `https://recipe.mycompanionapps.com/share/${data.id}` : null
 }
 
 // ── Tips ───────────────────────────────────────────────────────────────

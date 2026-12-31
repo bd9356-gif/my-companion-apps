@@ -1,14 +1,12 @@
 import Link from 'next/link'
-import MoreThanRecipesInvite from '../components/MoreThanRecipesInvite'
+import ComingSoonBanner from '../components/ComingSoonBanner'
 
-// Public recipe page — "pickup counter" layout.
-// 1. Deliver the recipe (title, photo, description, quick facts, ingredients, instructions)
-//    with no sales block in the way.
-// 2. One invitation (Nov 2026): More Than Recipes → Explore MyRecipe Companion → /myrecipe
-//    (GA4: myrecipe_homepage_click, more_than_recipes_footer). Replaces the earlier
-//    Meet Chef Jen / Facebook group / Recipe Import Tip cards and the recipe-collection link.
-// The header keeps the small "Get the App" button.
-
+// Universal recipe page (Phase 1, Dec 31 2026) — the one recipe page used by Featured Recipes,
+// Facebook, Pinterest and direct sharing. Layout from the MyRecipe share page (Banana Pudding):
+// 1 photo · 2 title · 3 description · 4 servings / prep / cook · 5 Chef Jen's Kitchen panel ·
+// 6 ingredients · 7 numbered instructions · 8 Explore Featured Recipes · 9 minimal footer.
+// Mobile first: warm cream background, white cards, orange accents. No header bar.
+// The recipe data that recipe apps import is added by app/recipes/[slug]/page.tsx.
 
 export interface RecipeData {
   slug?: string
@@ -27,6 +25,8 @@ export interface RecipeData {
 }
 
 const sans = 'system-ui, -apple-system, sans-serif'
+const card: React.CSSProperties = { backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: 16, padding: 16, boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }
+const cardHeading: React.CSSProperties = { fontFamily: sans, fontSize: 14, fontWeight: 700, color: '#111827', textTransform: 'uppercase', letterSpacing: '0.025em', margin: '0 0 12px' }
 
 function minutes(m: number) {
   if (m < 60) return `${m} min`
@@ -37,112 +37,97 @@ function minutes(m: number) {
 export default function RecipePage({ recipe }: { recipe: RecipeData }) {
   // Pinterest fills the Pin's description from this: title, short description, Chef Jen.
   const pinDescription = `${recipe.title}${recipe.description ? ` — ${recipe.description}` : ''} From Chef Jen’s Kitchen.`.slice(0, 480)
-  const slug = recipe.slug || ''
   const facts = [
+    recipe.servings ? { label: 'Serves', value: String(recipe.servings) } : null,
     recipe.prepMinutes ? { label: 'Prep', value: minutes(recipe.prepMinutes) } : null,
     recipe.cookMinutes ? { label: 'Cook', value: minutes(recipe.cookMinutes) } : null,
-    recipe.totalMinutes && recipe.totalMinutes !== (recipe.prepMinutes || 0) + (recipe.cookMinutes || 0)
-      ? { label: 'Total', value: minutes(recipe.totalMinutes) } : null,
-    recipe.servings ? { label: 'Serves', value: String(recipe.servings) } : null,
   ].filter(Boolean) as { label: string; value: string }[]
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#FFFDF9', fontFamily: 'Georgia, serif' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#F5F0E8' }}>
+      <main style={{ maxWidth: 672, margin: '0 auto', padding: '24px 16px 32px' }}>
 
-      {/* Header */}
-      <div style={{ backgroundColor: '#FFFDF9', borderBottom: '1px solid #F0EBE3', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/recipes" style={{ textDecoration: 'none', fontFamily: sans, fontSize: 13, color: '#78716C', fontWeight: 500 }}>
-          ← All Recipes
-        </Link>
-        <Link href="/" style={{ backgroundColor: '#C8401A', color: 'white', padding: '8px 16px', borderRadius: 10, textDecoration: 'none', fontFamily: sans, fontSize: 13, fontWeight: 700 }}>
-          Chef Jen&rsquo;s Kitchen
-        </Link>
-      </div>
-
-      <main style={{ maxWidth: 720, margin: '0 auto', padding: '0 20px 64px' }}>
-
-        {/* ── SECTION 1: the recipe ─────────────────────────────── */}
-        <article>
-          <div style={{ margin: '24px 0 0' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, backgroundColor: '#FEF3E8', border: '1px solid #F5D9C0', borderRadius: 100, padding: '4px 12px', marginBottom: 12 }}>
-              <span style={{ fontSize: 13 }}>👩‍🍳</span>
-              <span style={{ fontFamily: sans, fontSize: 12, fontWeight: 600, color: '#C8401A' }}>Created by Chef Jen</span>
-            </div>
-            <h1 style={{ fontSize: 'clamp(26px, 6vw, 40px)', fontWeight: 700, color: '#2C1810', margin: 0, lineHeight: 1.2 }}>
-              {recipe.title}
-            </h1>
-          </div>
-
-          <div style={{ margin: '18px 0 0', borderRadius: 16, overflow: 'hidden', aspectRatio: '4 / 3', maxHeight: 420, backgroundColor: '#F5F0EA' }}>
+        {/* 1. Photo */}
+        {recipe.photo && (
+          <div style={{ width: '100%', height: 224, borderRadius: 16, overflow: 'hidden', marginBottom: 20, boxShadow: '0 1px 2px rgba(0,0,0,0.05)', backgroundColor: '#EDE6DA' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={recipe.photo} alt={recipe.title} data-pin-media={recipe.pinImage} data-pin-description={pinDescription} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           </div>
+        )}
+        {/* Pinterest: the tall recipe picture, offered when someone saves this page. Not shown on the page. */}
+        {recipe.pinImage && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={recipe.pinImage} alt={recipe.title} data-pin-description={pinDescription} width={1000} height={1500} loading="lazy" style={{ display: 'none' }} />
+        )}
 
-          {recipe.description && (
-            <p style={{ fontFamily: sans, fontSize: 16, color: '#5C4A3A', margin: '18px 0 0', lineHeight: 1.6 }}>
-              {recipe.description}
-            </p>
-          )}
+        {/* 2. Title */}
+        <h1 style={{ fontFamily: sans, fontSize: 24, fontWeight: 700, color: '#111827', lineHeight: 1.25, margin: '0 0 8px' }}>{recipe.title}</h1>
 
-          {facts.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '16px 0 0' }}>
-              {facts.map((f) => (
-                <div key={f.label} style={{ fontFamily: sans, fontSize: 13, color: '#3C2415', backgroundColor: '#FAF6F0', border: '1px solid #F0EBE3', borderRadius: 10, padding: '6px 12px' }}>
-                  <span style={{ color: '#A89990', marginRight: 6 }}>{f.label}</span><strong>{f.value}</strong>
-                </div>
-              ))}
-            </div>
-          )}
+        {/* 3. Description */}
+        {recipe.description && (
+          <p style={{ fontFamily: sans, fontSize: 14, color: '#4B5563', lineHeight: 1.625, margin: '0 0 16px' }}>{recipe.description}</p>
+        )}
 
-          {/* Ingredients */}
-          <section style={{ margin: '32px 0 0' }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, color: '#2C1810', margin: '0 0 12px', paddingBottom: 10, borderBottom: '2px solid #F5D9C0' }}>
-              Ingredients
-            </h2>
+        {/* 4. Servings, prep and cook time (only those the recipe has) */}
+        {facts.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 0 4px' }}>
+            {facts.map((f) => (
+              <div key={f.label} style={{ fontFamily: sans, fontSize: 13, color: '#374151', backgroundColor: 'white', border: '1px solid #E5E7EB', borderRadius: 10, padding: '6px 12px' }}>
+                <span style={{ color: '#9CA3AF', marginRight: 6 }}>{f.label}</span><strong>{f.value}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* 5. Chef Jen's Kitchen panel (words and link live in ComingSoonBanner — change there at launch) */}
+        <div style={{ margin: '0 0 20px', padding: '0 8px' }}>
+          <ComingSoonBanner />
+        </div>
+
+        {/* 6. Ingredients */}
+        {recipe.ingredients.length > 0 && (
+          <section style={{ ...card, marginBottom: 16 }}>
+            <h2 style={cardHeading}>Ingredients</h2>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {recipe.ingredients.map((ing, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '8px 0', borderBottom: '1px solid #F5F0EA' }}>
-                  <span style={{ color: '#C8401A', fontWeight: 700, flexShrink: 0 }}>•</span>
-                  <span style={{ fontFamily: sans, fontSize: 16, color: '#3C2415', lineHeight: 1.5 }}>{ing}</span>
+                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontFamily: sans, fontSize: 14, color: '#374151', lineHeight: 1.5, padding: '3px 0' }}>
+                  <span style={{ color: '#FB923C', flexShrink: 0 }}>•</span>{ing}
                 </li>
               ))}
             </ul>
           </section>
+        )}
 
-          {/* Instructions */}
-          <section style={{ margin: '32px 0 0' }}>
-            <h2 style={{ fontSize: 22, fontWeight: 700, color: '#2C1810', margin: '0 0 12px', paddingBottom: 10, borderBottom: '2px solid #F5D9C0' }}>
-              Instructions
-            </h2>
+        {/* 7. Numbered instructions */}
+        {recipe.instructions.length > 0 && (
+          <section style={{ ...card, marginBottom: 24 }}>
+            <h2 style={cardHeading}>Instructions</h2>
             <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {recipe.instructions.map((step, i) => (
-                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: '12px 0', borderBottom: '1px solid #F5F0EA' }}>
-                  <span style={{ flexShrink: 0, width: 28, height: 28, backgroundColor: '#C8401A', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: sans, fontSize: 13, fontWeight: 700 }}>{i + 1}</span>
-                  <span style={{ fontFamily: sans, fontSize: 16, color: '#3C2415', lineHeight: 1.6, paddingTop: 3 }}>{step}</span>
+                <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, fontFamily: sans, fontSize: 14, color: '#374151', padding: '6px 0' }}>
+                  <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: '50%', backgroundColor: '#EA580C', color: 'white', fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>{i + 1}</span>
+                  <span style={{ lineHeight: 1.625 }}>{step}</span>
                 </li>
               ))}
             </ol>
           </section>
-          {/* Pinterest: the tall recipe picture, offered when someone saves this page. Not shown on the page. */}
-          {recipe.pinImage && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={recipe.pinImage} alt={recipe.title} data-pin-description={pinDescription} width={1000} height={1500} loading="lazy" style={{ display: 'none' }} />
-          )}
-        </article>
+        )}
 
-        {/* One invitation: More Than Recipes → MyRecipe Companion */}
-        <div style={{ marginTop: 40 }}>
-          <MoreThanRecipesInvite sourceType="recipe_page" params={{ source_recipe_slug: slug }} />
+        {/* 8. Explore Featured Recipes */}
+        <div style={{ textAlign: 'center', margin: '8px 0 0' }}>
+          <Link href="/recipes" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 52, padding: '12px 22px', borderRadius: 16, backgroundColor: '#EA580C', color: 'white', fontFamily: sans, fontSize: 17, fontWeight: 700, textDecoration: 'none', boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }}>
+            Explore Featured Recipes&nbsp;→
+          </Link>
         </div>
       </main>
 
-      {/* Footer */}
-      <div style={{ padding: '24px', textAlign: 'center', borderTop: '1px solid #F0EBE3' }}>
-        <p style={{ fontFamily: sans, fontSize: 12, color: '#A89990', margin: 0 }}>
+      {/* 9. Minimal footer */}
+      <div style={{ padding: '16px 24px 28px', textAlign: 'center' }}>
+        <p style={{ fontFamily: sans, fontSize: 12, color: '#A8A29E', margin: 0 }}>
           © 2026 MyCompanionApps &nbsp;·&nbsp;
-          <Link href="/privacy" style={{ color: '#A89990', textDecoration: 'none' }}>Privacy</Link>
+          <Link href="/privacy" style={{ color: '#A8A29E', textDecoration: 'none' }}>Privacy</Link>
           &nbsp;·&nbsp;
-          <Link href="/terms" style={{ color: '#A89990', textDecoration: 'none' }}>Terms</Link>
+          <Link href="/terms" style={{ color: '#A8A29E', textDecoration: 'none' }}>Terms</Link>
         </p>
       </div>
     </div>

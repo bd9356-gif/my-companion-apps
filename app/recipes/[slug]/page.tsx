@@ -6,6 +6,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import RecipePage from '../RecipePage'
+import RecipeUnavailable from '../RecipeUnavailable'
 import { getPublishedRecipe, unpublishedRecipeDestination, recipeCardImageUrl, recipeTallImageUrl, COLLECTIONS } from '@/lib/publishing'
 import { cardVersion, tallVersion } from '@/lib/recipeCard/layout'
 
@@ -16,7 +17,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const recipe = await getPublishedRecipe(slug)
-  if (!recipe) return { title: 'Chef Jen Recipes — Chef Jen’s Kitchen' }
+  if (!recipe) return { title: 'Recipe No Longer Available — Chef Jen’s Kitchen', robots: { index: false } }
   return {
     title: `${recipe.title} — Chef Jen | Chef Jen’s Kitchen`,
     description: recipe.description,
@@ -40,9 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params
   const recipe = await getPublishedRecipe(slug)
-  // Switched off: send visitors to the recipe's share page in the app.
-  // Unknown or deleted: send them to the collection.
-  if (!recipe) redirect(await unpublishedRecipeDestination(slug))
+  // Switched off but still in MyRecipe: send visitors to the recipe's share page (keeps old links working).
+  // Unknown or deleted: the branded "no longer available" page (Phase 1, Dec 31 2026).
+  if (!recipe) {
+    const destination = await unpublishedRecipeDestination(slug)
+    if (destination) redirect(destination)
+    return <RecipeUnavailable />
+  }
 
   const category = COLLECTIONS.find((c) => c.key === recipe.collection)?.title || 'Chef Jen Recipes'
 
