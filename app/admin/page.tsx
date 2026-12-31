@@ -12,7 +12,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' },
 })
 
-type Recipe = { id: string; title: string | null; photo_url: string | null; created_at: string | null; published: boolean; web_slug: string | null; web_collection: string | null }
+type Recipe = { id: string; title: string | null; photo_url: string | null; created_at: string | null; published: boolean; web_slug: string | null; web_collection: string | null; sharing_enabled?: boolean }
 type Tip = { id: string; title: string | null; created_at: string | null; published: boolean; web_slug: string | null }
 
 const font = 'system-ui, -apple-system, sans-serif'
@@ -46,6 +46,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [publishedOnly, setPublishedOnly] = useState(false)
+  const [sharedOnly, setSharedOnly] = useState(false)
 
   const load = useCallback(async (s: Session | null) => {
     if (!s || (s.user?.email || '').toLowerCase() !== ADMIN_EMAIL) { setLoading(false); return }
@@ -77,8 +78,24 @@ export default function AdminPage() {
     })
     const json = await res.json().catch(() => ({}))
     if (!res.ok) setError(json.error || `Error ${res.status}`)
-    else if (kind === 'recipe') setRecipes((rs) => rs.map((r) => (r.id === id ? { ...r, ...json.item } : r)))
+    else if (kind === 'recipe') setRecipes((rs) => rs.map((r) => (r.id === id ? { ...r, ...json.item, ...(change.published === true && typeof r.sharing_enabled === 'boolean' ? { sharing_enabled: true } : {}) } : r)))
     else setTips((ts) => ts.map((t) => (t.id === id ? { ...t, ...json.item } : t)))
+    setBusy(null)
+  }
+
+  // Shared ON/OFF (Phase 1 sharing, Dec 31 2026). One recipe, or several at once.
+  async function share(ids: string[], on: boolean) {
+    if (!session || ids.length === 0) return
+    setBusy(ids.length === 1 ? ids[0] : 'bulk'); setError('')
+    const res = await fetch('/api/admin/publishing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify(ids.length === 1 ? { kind: 'recipe', id: ids[0], sharing_enabled: on } : { kind: 'recipe', ids, sharing_enabled: on }),
+    })
+    const json = await res.json().catch(() => ({}))
+    const items = (json.items || (json.item ? [json.item] : [])) as Recipe[]
+    if (items.length) setRecipes((rs) => rs.map((r) => ({ ...r, ...(items.find((x) => x.id === r.id) || {}) })))
+    if (!res.ok) setError(json.error || `Error ${res.status}`)
     setBusy(null)
   }
 
@@ -98,7 +115,7 @@ export default function AdminPage() {
   }
 
   const q = search.trim().toLowerCase()
-  const shownRecipes = useMemo(() => recipes.filter((r) => (!publishedOnly || r.published) && (!q || (r.title || '').toLowerCase().includes(q))), [recipes, publishedOnly, q])
+  const shownRecipes = useMemo(() => recipes.filter((r) => (!publishedOnly || r.published) && (!sharedOnly || r.sharing_enabled) && (!q || (r.title || '').toLowerCase().includes(q))), [recipes, publishedOnly, sharedOnly, q])
   const shownTips = useMemo(() => tips.filter((t) => (!publishedOnly || t.published) && (!q || (t.title || '').toLowerCase().includes(q))), [tips, publishedOnly, q])
 
   const page: React.CSSProperties = { minHeight: '100vh', backgroundColor: '#FAFAF9', fontFamily: font, color: '#1C1917' }
@@ -147,6 +164,10 @@ export default function AdminPage() {
   }
 
   const recipesPublished = recipes.filter((r) => r.published).length
+  const sharingReady = recipes.some((r) => typeof r.sharing_enabled === 'boolean') // 005 has run
+  const recipesShared = recipes.filter((r) => r.sharing_enabled).length
+  // Review list: published once (they have a permanent address), switched off since, not shared yet.
+  const toReview = recipes.filter((r) => sharingReady && r.web_slug && !r.published && !r.sharing_enabled)
   const tipsPublished = tips.filter((t) => t.published).length
 
   return (
@@ -169,15 +190,47 @@ export default function AdminPage() {
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#57534E' }}>
             <input type="checkbox" checked={publishedOnly} onChange={(e) => setPublishedOnly(e.target.checked)} /> Published only
           </label>
+          {sharingReady && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#57534E' }}>
+              <input type="checkbox" checked={sharedOnly} onChange={(e) => setSharedOnly(e.target.checked)} /> Shared only
+            </label>
+          )}
         </div>
 
         {error && <div style={{ ...card, borderColor: '#FCA5A5', backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '10px 14px', fontSize: 14, marginBottom: 16 }}>{error}</div>}
+
+        {/* Review list: previously published recipes — Bill decides which are shared */}
+        {toReview.length > 0 && (
+          <div style={{ ...card, borderColor: '#FDBA74', backgroundColor: '#FFF7ED', padding: 14, marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 15 }}>Previously published — review sharing ({toReview.length})</div>
+                <div style={{ fontSize: 13, color: '#78716C', marginTop: 2 }}>These were on the website once, so old posts may link to them. Switch on the ones that should stay shared.</div>
+              </div>
+              <button disabled={busy === 'bulk'} onClick={() => { if (confirm(`Switch Shared ON for all ${toReview.length} recipes?`)) share(toReview.map((r) => r.id), true) }}
+                style={{ padding: '9px 14px', fontSize: 14, fontWeight: 700, color: 'white', backgroundColor: ACCENT, border: 'none', borderRadius: 10, cursor: 'pointer', opacity: busy === 'bulk' ? 0.5 : 1 }}>
+                {busy === 'bulk' ? 'Switching on…' : `Switch on all ${toReview.length}`}
+              </button>
+            </div>
+            <div style={{ marginTop: 10, maxHeight: 260, overflowY: 'auto', backgroundColor: 'white', borderRadius: 10, border: '1px solid #FED7AA' }}>
+              {toReview.map((r, i) => (
+                <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderTop: i ? '1px solid #FFEDD5' : 'none' }}>
+                  <div style={{ flex: 1, minWidth: 0, fontSize: 14 }}>
+                    <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title || 'Untitled'}</div>
+                    <a href={`/recipes/${r.web_slug}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: ACCENT }}>/recipes/{r.web_slug}</a>
+                  </div>
+                  <Toggle on={false} disabled={busy === r.id || busy === 'bulk'} title="Shared" onChange={() => share([r.id], true)} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Featured Recipe Order — what shows first on the Recipe Collection */}
         {session && <FeaturedOrder session={session} kind="recipes" items={recipes} />}
 
         {/* Recipes */}
-        <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesPublished} published of {recipes.length}</span></h2>
+        <h2 style={{ fontSize: 18, margin: '8px 0 10px' }}>Recipes <span style={{ color: '#78716C', fontWeight: 400, fontSize: 14 }}>· {recipesPublished} published{sharingReady ? ` · ${recipesShared} shared` : ''} of {recipes.length}</span></h2>
         <div style={{ ...card, overflow: 'hidden', marginBottom: 32 }}>
           {shownRecipes.length === 0 && <div style={{ padding: 16, color: '#78716C', fontSize: 14 }}>{loading ? 'Loading…' : 'No recipes.'}</div>}
           {shownRecipes.map((r, i) => (
@@ -199,9 +252,19 @@ export default function AdminPage() {
                 <option value="" disabled={r.published}>Collection…</option>
                 {COLLECTIONS.map((c) => <option key={c.key} value={c.key}>{c.title}</option>)}
               </select>
-              <Toggle on={r.published} disabled={busy === r.id || (!r.published && !r.web_collection)}
-                title={!r.web_collection ? 'Pick a collection first' : undefined}
-                onChange={(v) => save('recipe', r.id, { published: v })} />
+              {sharingReady && (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                  <Toggle on={!!r.sharing_enabled} disabled={busy === r.id || busy === 'bulk'} title="Shared"
+                    onChange={(v) => { if (v || confirm('Stop sharing this recipe? It also comes off the website and out of Featured.')) share([r.id], v) }} />
+                  <span style={{ fontSize: 10, color: '#78716C' }}>Shared</span>
+                </div>
+              )}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                <Toggle on={r.published} disabled={busy === r.id || (!r.published && !r.web_collection)}
+                  title={!r.web_collection ? 'Pick a collection first' : undefined}
+                  onChange={(v) => save('recipe', r.id, { published: v })} />
+                <span style={{ fontSize: 10, color: '#78716C' }}>Website</span>
+              </div>
             </div>
           ))}
         </div>
