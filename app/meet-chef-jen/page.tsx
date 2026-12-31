@@ -85,7 +85,7 @@ export default function MeetChefJenPage() {
           </div>
 
           <p style={{ fontFamily: sans, fontSize: 14, color: '#78716C', margin: '18px 0 0' }}>
-            Chef Jen&rsquo;s Kitchen is coming soon to iPhone and the web.
+            Chef Jen&rsquo;s Kitchen is now on the App Store for iPhone.
           </p>
         </section>
 

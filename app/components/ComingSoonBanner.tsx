@@ -1,12 +1,14 @@
-// Compact "Coming Soon" banner for the Recipes and Cooking Tips pages (Dec 2026).
-// One component on both pages: change the words or the link here for the grand opening.
-// The whole banner is one link to the homepage.
+// Chef Jen's Kitchen panel for the Featured Recipes and Featured Questions pages and every recipe
+// page. Launched (Jan 2027): was "Coming Soon — Chef Jen's Kitchen / Come explore the future of
+// home cooking". One component: change the words or the link here. The whole panel is one link to
+// the home page, which has the App Store button. (File name kept so nothing else changes.)
 
 import Link from 'next/link'
 
 export const COMING_SOON = {
-  heading: 'Coming Soon \u2014 Chef Jen\u2019s Kitchen',
-  line: 'Come explore the future of home cooking \u2192',
+  heading: 'Chef Jen\u2019s Kitchen',
+  line: 'Just imagine what you and Chef Jen could create together.',
+  action: 'Discover Chef Jen\u2019s Kitchen \u2192',
   href: '/',
 }
 
@@ -23,6 +25,7 @@ export default function ComingSoonBanner({ style }: { style?: React.CSSPropertie
     >
       <span style={{ display: 'block', fontSize: 17, fontWeight: 800, color: '#C8401A', lineHeight: 1.3 }}>{COMING_SOON.heading}</span>
       <span style={{ display: 'block', fontSize: 14, color: '#57534E', marginTop: 2, lineHeight: 1.4 }}>{COMING_SOON.line}</span>
+      <span style={{ display: 'block', fontSize: 15, fontWeight: 700, color: '#C8401A', marginTop: 6, lineHeight: 1.3 }}>{COMING_SOON.action}</span>
     </Link>
   )
 }

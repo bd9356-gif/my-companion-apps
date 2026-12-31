@@ -1,13 +1,14 @@
 // MyCompanionApps.com — home page: Chef Jen's Kitchen (December 2026 redesign; December 23: cleaner
 // opening — logo above the navigation, three steps with a line each, a picture of the app; cream look).
-// One featured product, Chef Jen's Kitchen. Chef Jen's Kitchen isn't launched yet, so the page
-// says "Coming Soon" and links nowhere it can't keep its promise (no app, store or sign-up links).
+// One featured product, Chef Jen's Kitchen — on the App Store for iPhone since January 2027
+// (AppStoreButton, GA4 app_store_click). The Kitchen web app isn't public, so nothing here offers it.
 // Recipes, cooking tips, Meet Chef Jen, sharing pages, admin and analytics are separate pages and
 // are unchanged; this file is only the home page.
 
 import type { Metadata } from 'next'
 import DemoVideo from './show-me-how/DemoVideo'
 import TrackedLink from './recipes/TrackedLink'
+import AppStoreButton from './components/AppStoreButton'
 
 // The link preview (iMessage, Facebook, X, Slack…) uses the homepage's own Chef Jen's Kitchen image,
 // not the site-wide MyCompanionApps default in layout.tsx. Recipe and tip pages keep their own previews.
@@ -195,7 +196,8 @@ export default function Home() {
               ))}
             </ul>
 
-            <p className="mt-8 text-[15px] font-semibold" style={{ color: MUTED }}>Coming soon to iPhone &amp; the web</p>
+            <div className="mt-8"><AppStoreButton location="home_opening" /></div>
+            <p className="mt-2 text-[14px]" style={{ color: MUTED }}>Free to download on iPhone.</p>
             <TrackedLink href="#discover" event="home_cta_click" params={{ cta: 'discover', cta_location: 'opening' }} className="mt-3 inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 min-[375px]:px-7 py-3.5 text-[15.5px] min-[375px]:text-[17px] font-bold text-white shadow-md transition-transform hover:scale-[1.02]"
               style={{ backgroundColor: ORANGE }}>
               Discover Chef Jen&rsquo;s Kitchen
@@ -274,9 +276,11 @@ export default function Home() {
             </li>
           </ol>
 
-          <p className="mt-10 text-center text-[17px]">
-            Chef Jen&rsquo;s Kitchen is <strong>coming soon</strong> to iPhone and the web.
-          </p>
+          <div className="mt-10 text-center">
+            <p className="text-[17px]">Just imagine what you and Chef Jen could create together.</p>
+            <div className="mt-4"><AppStoreButton location="home_how_it_works" /></div>
+            <p className="mt-2 text-[14px]" style={{ color: MUTED }}>Free to download on iPhone.</p>
+          </div>
         </div>
       </section>
 

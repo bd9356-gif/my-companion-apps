@@ -2,7 +2,7 @@
 
 // One invitation after a recipe or Chef Jen tip: what the visitor came for comes first; then one
 // button, one destination. December 2026: it points to the home page, which introduces
-// Chef Jen's Kitchen (coming soon), instead of the MyRecipe Companion product page.
+// Chef Jen's Kitchen (now on the App Store, Jan 2027), instead of the MyRecipe Companion product page.
 // GA4: kitchen_homepage_click (was myrecipe_homepage_click) with cta_location
 // more_than_recipes_footer, the page type (source_type) and the recipe slug or tip title.
 
@@ -34,7 +34,7 @@ export default function MoreThanRecipesInvite({ sourceType, params = {} }: { sou
         Meet Chef Jen&rsquo;s Kitchen&nbsp;→
       </Link>
       <p style={{ fontFamily: sans, fontSize: 16, color: '#5C4A3A', lineHeight: 1.6, maxWidth: 440, margin: '16px auto 0' }}>
-        Coming soon to iPhone and the web
+        Just imagine what you and Chef Jen could create together.
       </p>
     </footer>
   )

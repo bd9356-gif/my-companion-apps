@@ -1,3 +1,4 @@
+import AppStoreButton from '../components/AppStoreButton'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import TrackedLink from '../recipes/TrackedLink'
@@ -84,9 +85,7 @@ export default function DemoPage({ back, title, subtitle, video, closingTitle, c
         {kitchenComingSoon ? (
         <div style={{ margin: '14px auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <p style={{ fontFamily: sans, fontSize: 13, fontWeight: 600, color: '#2C1810', margin: '0 0 6px', lineHeight: 1.3 }}>{tryLabel}</p>
-          <p style={{ display: 'inline-block', margin: 0, padding: '11px 24px', borderRadius: 14, border: '2px solid #C8401A', color: '#C8401A', backgroundColor: '#FFFFFF', fontFamily: sans, fontSize: 17, fontWeight: 700 }}>
-            Chef Jen&rsquo;s Kitchen &middot; Coming Soon
-          </p>
+          <AppStoreButton location={`demo_${source}`} />
           <p style={{ fontFamily: sans, fontSize: 13, color: '#78716C', margin: '16px 0 0', lineHeight: 1.3 }}>{learnLabel}</p>
           <TrackedLink
             href="/#how-it-works"

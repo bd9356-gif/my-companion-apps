@@ -41,7 +41,7 @@ export default function TipFooter({ tipTitle }: { tipTitle: string }) {
           onClick={onClick}
           style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', maxWidth: '100%', minHeight: 50, boxSizing: 'border-box', padding: '12px 20px', borderRadius: 14, backgroundColor: '#C8401A', color: '#FFFFFF', textDecoration: 'none', fontSize: 16, lineHeight: 1.35, fontWeight: 700, textWrap: 'balance', boxShadow: '0 4px 14px rgba(200,64,26,0.25)' }}
         >
-          Coming Soon &mdash; Explore Chef Jen&rsquo;s Kitchen&nbsp;&rarr;
+          Discover Chef Jen&rsquo;s Kitchen&nbsp;&rarr;
         </Link>
       </div>
     </footer>
