@@ -8,6 +8,8 @@
 // Opening it with no ?set just shows whether this browser is marked. This page itself is never
 // counted (it has no analytics).
 
+import { isHomeIp, visitorIp } from '@/lib/homeIp'
+
 export const dynamic = 'force-dynamic'
 
 const COOKIE = 'mca_internal'
@@ -35,7 +37,15 @@ export async function GET(req: Request) {
     headers.append('set-cookie', `${COOKIE}=; Path=/${domain}; Max-Age=0; Secure; SameSite=Lax`)
     return new Response(page('This browser is no longer marked', 'Visits from this browser count as a normal visitor again.'), { headers })
   }
+  // Home check (Jan 2027): the IP this website sees, and whether it's one of the home addresses in
+  // the Vercel setting OWNER_HOME_IPS. From home, Google Analytics isn't loaded at all (proxy.ts).
+  const ip = visitorIp(req.headers)
+  const home = isHomeIp(ip)
+  if (home === true) {
+    return new Response(page('This is you — not counted', `Your IP as this website sees it: ${ip}. It matches your home address, so Google Analytics doesn’t load for your visits from here, on any device or browser.`), { headers })
+  }
   const marked = (req.headers.get('cookie') || '').split(/;\s*/).includes(`${COOKIE}=1`)
+  const ipLine = ` Your IP as this website sees it: ${ip || 'unknown'}${home === false ? ' (not one of your home addresses).' : '.'}`
   return new Response(page(marked ? 'This browser is marked as you' : 'This browser is not marked',
-    marked ? 'Your visits from this browser are kept out of Google Analytics reports.' : 'Visits from this browser count as a normal visitor.'), { headers })
+    (marked ? 'Your visits from this browser are kept out of Google Analytics reports.' : 'Visits from this browser count as a normal visitor.') + ipLine), { headers })
 }
